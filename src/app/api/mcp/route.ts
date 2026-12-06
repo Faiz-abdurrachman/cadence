@@ -3,6 +3,7 @@ import { discoverLiveSubnets } from "@/lib/discovery";
 import { listDispatches, runDispatchPipeline } from "@/lib/orchestrator";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 /**
  * Lightweight Model Context Protocol (MCP) JSON-RPC 2.0 endpoint
