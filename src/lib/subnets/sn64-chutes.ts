@@ -53,13 +53,17 @@ function buildDeterministicEditorial(params: {
 
   const topLead = catalysts[0]?.title ?? "Active subnet infrastructure & on-chain liquidity rotation";
   const topCall = consensus.recentCalls[0];
+  const fmtUsd = (n: number) =>
+    n >= 1000
+      ? `$${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`
+      : `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-  const seg1 = `${forecast.assetName} trades at $${forecast.spotPriceUsd.toLocaleString()} (${sign}${forecast.change24hPct}% over 24 hours) while Bittensor Finney advances through block ${onChain.finneyBlock?.toLocaleString() ?? "live"} and Ethereum clears block ${onChain.ethBlock?.toLocaleString() ?? "live"} at ${onChain.ethGasGwei ?? "low"} gwei.`;
-  const seg2 = `Across the 12-hour probabilistic horizon, the quantile envelope centers on $${forecast.medianTargetUsd.toLocaleString()}, bounded by a P10 floor at $${forecast.p10FloorUsd.toLocaleString()} and a P90 ceiling at $${forecast.p90CeilingUsd.toLocaleString()}, giving a ${forecast.upsideProbabilityPct}% upside tilt.`;
+  const seg1 = `${forecast.assetName} trades at ${fmtUsd(forecast.spotPriceUsd)} (${sign}${forecast.change24hPct}% over 24 hours) while Bittensor Finney advances through block ${onChain.finneyBlock?.toLocaleString("en-US") ?? "live"} and Ethereum clears block ${onChain.ethBlock?.toLocaleString("en-US") ?? "live"} at ${onChain.ethGasGwei ?? "low"} gwei.`;
+  const seg2 = `Across the 12-hour probabilistic horizon, the quantile envelope centers on ${fmtUsd(forecast.medianTargetUsd)}, bounded by a P10 floor at ${fmtUsd(forecast.p10FloorUsd)} and a P90 ceiling at ${fmtUsd(forecast.p90CeilingUsd)}, giving a ${forecast.upsideProbabilityPct}% upside tilt.`;
   const seg3 = topCall
     ? `On Bittensor Subnet 6, Numinous DKG miners led by UID ${consensus.topMiners[0]?.uid ?? "top"} flag ${topCall.entity} ${topCall.relation.toLowerCase()} ${topCall.tail || "macro catalysts"}, while live market headlines track "${topLead.slice(0, 90)}".`
-    : `Live market wire signals focus on "${topLead.slice(0, 95)}", confirming steady participation across Base block ${onChain.baseBlock?.toLocaleString() ?? "live"} and Finney validators.`;
-  const seg4 = `Desk stance stands ${convictionLabel.toLowerCase()}: watch the $${forecast.p10FloorUsd.toLocaleString()} downside rail against $${forecast.p90CeilingUsd.toLocaleString()} breakout velocity as Bittensor multi-subnet telemetry updates every block.`;
+    : `Live market wire signals focus on "${topLead.slice(0, 95)}", confirming steady participation across Base block ${onChain.baseBlock?.toLocaleString("en-US") ?? "live"} and Finney validators.`;
+  const seg4 = `Desk stance stands ${convictionLabel.toLowerCase()}: watch the ${fmtUsd(forecast.p10FloorUsd)} downside rail against ${fmtUsd(forecast.p90CeilingUsd)} breakout velocity as Bittensor multi-subnet telemetry updates every block.`;
 
   const scriptSegments = [
     { id: "seg-1", cue: "00:00 · ON-CHAIN TELEMETRY", text: seg1, approxSeconds: 10 },
@@ -69,20 +73,20 @@ function buildDeterministicEditorial(params: {
   ];
 
   return {
-    headline: `${forecast.assetSymbol} ${forecast.change24hPct >= 0 ? "Bids Firm" : "Tests Support"} Near $${forecast.spotPriceUsd.toLocaleString()} as 12H Cone Signals ${forecast.upsideProbabilityPct}% Upside`,
+    headline: `${forecast.assetSymbol} ${forecast.change24hPct >= 0 ? "Bids Firm" : "Tests Support"} Near ${fmtUsd(forecast.spotPriceUsd)} as 12H Cone Signals ${forecast.upsideProbabilityPct}% Upside`,
     subheadline: `${topic} · Synthesized from live Finney, Ethereum & Base state`,
-    deck: `Spot ${forecast.assetSymbol} is ${dir} by ${sign}${forecast.change24hPct}% while Finney block #${onChain.finneyBlock?.toLocaleString() ?? "live"} and ETH gas (${onChain.ethGasGwei ?? "—"} gwei) anchor real-time network conviction.`,
+    deck: `Spot ${forecast.assetSymbol} is ${dir} by ${sign}${forecast.change24hPct}% while Finney block #${onChain.finneyBlock?.toLocaleString("en-US") ?? "live"} and ETH gas (${onChain.ethGasGwei ?? "—"} gwei) anchor real-time network conviction.`,
     convictionLabel,
     keyTakeaways: [
       {
         label: "Spot & 24H Delta",
-        metric: `$${forecast.spotPriceUsd.toLocaleString()} (${sign}${forecast.change24hPct}%)`,
+        metric: `${fmtUsd(forecast.spotPriceUsd)} (${sign}${forecast.change24hPct}%)`,
         detail: `Live price ingested from ${forecast.dataSource}`,
       },
       {
         label: "12H Quantile Spread",
-        metric: `$${forecast.p10FloorUsd.toLocaleString()} – $${forecast.p90CeilingUsd.toLocaleString()}`,
-        detail: `Median target $${forecast.medianTargetUsd.toLocaleString()} · ${forecast.upsideProbabilityPct}% upside probability`,
+        metric: `${fmtUsd(forecast.p10FloorUsd)} – ${fmtUsd(forecast.p90CeilingUsd)}`,
+        detail: `Median target ${fmtUsd(forecast.medianTargetUsd)} · ${forecast.upsideProbabilityPct}% upside probability`,
       },
       {
         label: "Chain Settlement Pulse",
