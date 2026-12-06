@@ -1,6 +1,7 @@
 # CADENCE — Autonomous Multi-Subnet Broadcast Studio on Bittensor
 
 **2026 Bittensor Global Hackathon · Track 3: Build with Bittensor Subnets**
+**Live Demo**: [https://cadence-gold-delta.vercel.app](https://cadence-gold-delta.vercel.app)
 
 CADENCE turns any crypto asset, Bittensor dTAO subnet, or macro topic into a verifiable, studio-narrated quantitative intelligence dispatch by orchestrating **6 distinct live Bittensor mainnet subnets** (targeting the full **+10 multi-subnet bonus / 110 max score**).
 
