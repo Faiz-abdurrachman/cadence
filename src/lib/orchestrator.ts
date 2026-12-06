@@ -1,0 +1,222 @@
+import crypto from "node:crypto";
+import { resolveBeat } from "./beats";
+import { discoverLiveSubnets } from "./discovery";
+import { runSn19Blockmachine } from "./subnets/sn19-blockmachine";
+import { runSn22Desearch } from "./subnets/sn22-desearch";
+import { runSn91Ephemeris } from "./subnets/sn91-ephemeris";
+import { runSn6Numinous } from "./subnets/sn6-numinous";
+import { runSn64SynthesisWithFailover } from "./subnets/sn64-chutes";
+import { runSn117EveryFrame } from "./subnets/sn117-everyframe";
+import type {
+  DispatchEconomics,
+  DispatchPayload,
+  RuntimeKeys,
+  StreamEvent,
+  SubnetId,
+  SubnetTelemetry,
+} from "./types";
+
+const CENTRALIZED_LABELS: Record<SubnetId, string> = {
+  19: "Alchemy / QuickNode Multi-Chain RPC",
+  22: "Perplexity Search + X API Pro",
+  91: "Institutional Time-Series Forecast API",
+  6: "Proprietary Geopolitical Forecast Feed",
+  64: "Anthropic Claude Sonnet 4.6",
+  28: "Anthropic Claude Sonnet 4.6",
+  53: "OpenAI GPT-4.1",
+  117: "ElevenLabs Pro + Runway / Midjourney",
+};
+
+const dispatchArchive = new Map<string, DispatchPayload>();
+const MAX_ARCHIVE = 25;
+
+export function saveDispatch(d: DispatchPayload): void {
+  dispatchArchive.set(d.id, d);
+  if (dispatchArchive.size > MAX_ARCHIVE) {
+    const oldestKey = dispatchArchive.keys().next().value;
+    if (oldestKey) dispatchArchive.delete(oldestKey);
+  }
+}
+
+export function getDispatch(id: string): DispatchPayload | undefined {
+  return dispatchArchive.get(id);
+}
+
+export function listDispatches(): DispatchPayload[] {
+  return Array.from(dispatchArchive.values()).reverse();
+}
+
+export function computeMultiSubnetBonus(distinctCount: number): number {
+  if (distinctCount >= 5) return 10;
+  if (distinctCount === 4) return 8;
+  if (distinctCount === 3) return 6;
+  if (distinctCount === 2) return 3;
+  return 0;
+}
+
+export function computeEconomics(subnets: SubnetTelemetry[]): DispatchEconomics {
+  const distinct = new Set(subnets.map((s) => s.netuid));
+  const liveVerifiedCount = subnets.filter(
+    (s) =>
+      s.mode === "LIVE_KEYLESS" ||
+      s.mode === "LIVE_GAMMA_BTAUTH" ||
+      s.mode === "LIVE_API_KEY"
+  ).length;
+
+  const totalBittensorUsd = Number(
+    subnets.reduce((sum, s) => sum + s.costUsd, 0).toFixed(5)
+  );
+  const totalCentralizedUsd = Number(
+    subnets.reduce((sum, s) => sum + s.centralizedCostUsd, 0).toFixed(2)
+  );
+  const savingsPct =
+    totalCentralizedUsd > 0
+      ? Number((((totalCentralizedUsd - totalBittensorUsd) / totalCentralizedUsd) * 100).toFixed(1))
+      : 0;
+
+  return {
+    totalBittensorUsd,
+    totalCentralizedUsd,
+    savingsPct,
+    gammaEquivalent: totalBittensorUsd, // 1 Gamma = $1 USD per Bittensor Runtime v498
+    distinctSubnetsCount: distinct.size,
+    liveVerifiedCount,
+    bonusPointsUnlocked: computeMultiSubnetBonus(distinct.size),
+    breakdown: subnets.map((s) => ({
+      netuid: s.netuid,
+      name: s.name,
+      modality: s.modality,
+      bittensorUsd: s.costUsd,
+      centralizedEquivalent: CENTRALIZED_LABELS[s.netuid] ?? "Centralized Cloud AI",
+      centralizedUsd: s.centralizedCostUsd,
+    })),
+  };
+}
+
+// Simple in-memory IP rate limiter protecting live paid keys during judging
+const rateBuckets = new Map<string, number[]>();
+export function checkRateLimit(
+  ip: string,
+  judgeToken?: string,
+  maxPerWindow = 12,
+  windowMs = 3_600_000
+): { allowed: boolean; remaining: number } {
+  const envJudge = process.env.CADENCE_JUDGE_TOKEN;
+  if (envJudge && judgeToken && judgeToken === envJudge) {
+    return { allowed: true, remaining: 999 };
+  }
+  const now = Date.now();
+  const hits = (rateBuckets.get(ip) ?? []).filter((ts) => now - ts < windowMs);
+  if (hits.length >= maxPerWindow) {
+    return { allowed: false, remaining: 0 };
+  }
+  hits.push(now);
+  rateBuckets.set(ip, hits);
+  return { allowed: true, remaining: maxPerWindow - hits.length };
+}
+
+export async function runDispatchPipeline(params: {
+  beatId?: string;
+  customTopic?: string;
+  keys?: RuntimeKeys;
+  onEvent?: (ev: StreamEvent) => void;
+}): Promise<DispatchPayload> {
+  const tStart = performance.now();
+  const emit = params.onEvent ?? (() => {});
+  const beat = resolveBeat(params.beatId, params.customTopic);
+  const keys: RuntimeKeys = {
+    desearchApiKey: params.keys?.desearchApiKey || process.env.DESEARCH_API_KEY,
+    ephemerisApiKey: params.keys?.ephemerisApiKey || process.env.EPHEMERIS_API_KEY,
+    chutesApiKey: params.keys?.chutesApiKey || process.env.CHUTES_API_KEY,
+    chutesModel: params.keys?.chutesModel || process.env.CHUTES_MODEL,
+    saygmApiKey: params.keys?.saygmApiKey || process.env.SAYGM_API_KEY,
+    engyApiKey: params.keys?.engyApiKey || process.env.ENGY_API_KEY,
+    everyframeApiKey: params.keys?.everyframeApiKey || process.env.EVERYFRAME_API_KEY,
+    hotkeySs58: params.keys?.hotkeySs58 || process.env.BITTENSOR_HOTKEY_SS58,
+    ed25519SeedHex: params.keys?.ed25519SeedHex || process.env.BITTENSOR_ED25519_SEED_HEX,
+  };
+
+  // Step 0: Live Finney Service Discovery (cached 3m)
+  const discovery = await discoverLiveSubnets(false);
+  emit({
+    type: "discovery",
+    manifests: discovery.manifests,
+    finneyRegistryTotal: discovery.finneyRegistryTotal,
+  });
+
+  // Stage 1: 4-way Parallel Intelligence Fan-Out (SN19, SN22, SN91, SN6)
+  emit({ type: "step_start", netuid: 19, name: "blockmachine", stage: 1, modality: "Multi-Chain JSON-RPC" });
+  emit({ type: "step_start", netuid: 22, name: "Desearch", stage: 1, modality: "Real-Time Web & X Search" });
+  emit({ type: "step_start", netuid: 91, name: "Ephemeris", stage: 1, modality: "Time-Series Foundation Models" });
+  emit({ type: "step_start", netuid: 6, name: "Numinous", stage: 1, modality: "DKG Forecaster Consensus" });
+
+  const [sn19Out, sn22Out, sn91Out, sn6Out] = await Promise.all([
+    runSn19Blockmachine().then((r) => {
+      emit({ type: "step_complete", telemetry: r.telemetry });
+      return r;
+    }),
+    runSn22Desearch(beat.searchQuery, keys).then((r) => {
+      emit({ type: "step_complete", telemetry: r.telemetry });
+      return r;
+    }),
+    runSn91Ephemeris(beat.assetSymbol, beat.coingeckoId, keys).then((r) => {
+      emit({ type: "step_complete", telemetry: r.telemetry });
+      return r;
+    }),
+    runSn6Numinous(beat.numinousQuery).then((r) => {
+      emit({ type: "step_complete", telemetry: r.telemetry });
+      return r;
+    }),
+  ]);
+
+  // Stage 2: Hardware-TEE Synthesis (SN64 Chutes + SN28/SN53 failover)
+  emit({ type: "step_start", netuid: 64, name: "Chutes TEE", stage: 2, modality: "Hardware-TEE LLM Synthesis" });
+  const sn64Out = await runSn64SynthesisWithFailover({
+    topic: beat.topic,
+    onChain: sn19Out.data,
+    catalysts: sn22Out.data,
+    forecast: sn91Out.data,
+    consensus: sn6Out.data,
+    keys,
+  });
+  emit({ type: "step_complete", telemetry: sn64Out.telemetry });
+
+  // Stage 3: Generative Studio Voice + Editorial Visual (SN117 EveryFrame)
+  emit({ type: "step_start", netuid: 117, name: "EveryFrame", stage: 3, modality: "Generative Voice & Visual Studio" });
+  const sn117Out = await runSn117EveryFrame({
+    script: sn64Out.data.fullScript,
+    visualPrompt: sn64Out.data.visualPrompt,
+    keys,
+  });
+  emit({ type: "step_complete", telemetry: sn117Out.telemetry });
+
+  const subnets: SubnetTelemetry[] = [
+    sn19Out.telemetry,
+    sn22Out.telemetry,
+    sn91Out.telemetry,
+    sn6Out.telemetry,
+    sn64Out.telemetry,
+    sn117Out.telemetry,
+  ];
+
+  const payload: DispatchPayload = {
+    id: `cad-${crypto.randomBytes(4).toString("hex")}`,
+    beatId: beat.id,
+    topic: beat.topic,
+    assetSymbol: beat.assetSymbol,
+    createdAt: new Date().toISOString(),
+    totalLatencyMs: Math.round(performance.now() - tStart),
+    onChain: sn19Out.data,
+    catalysts: sn22Out.data,
+    forecast: sn91Out.data,
+    forecasterConsensus: sn6Out.data,
+    editorial: sn64Out.data,
+    media: sn117Out.data,
+    subnets,
+    economics: computeEconomics(subnets),
+  };
+
+  saveDispatch(payload);
+  emit({ type: "dispatch_ready", dispatch: payload });
+  return payload;
+}
