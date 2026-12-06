@@ -1,0 +1,350 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #EEF2FA;
+  --bg-surface: rgba(255, 255, 255, 0.66);
+  --bg-subtle: rgba(244, 247, 255, 0.56);
+  --ink-primary: #121521;
+  --ink-secondary: #4F566B;
+  --ink-tertiary: #7C849B;
+  --border-glass: rgba(255, 255, 255, 0.84);
+  --border-soft: rgba(196, 206, 232, 0.45);
+  --accent: #635BFF;
+  --accent-soft: rgba(99, 91, 255, 0.12);
+  --accent-hover: #5148E5;
+  --emerald: #0D9488;
+  --emerald-soft: rgba(13, 148, 136, 0.12);
+  --amber: #B45309;
+  --amber-soft: rgba(217, 119, 6, 0.12);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background:
+      radial-gradient(1000px 540px at 14% -6%, rgba(139, 124, 255, 0.24), transparent 62%),
+      radial-gradient(880px 520px at 88% 6%, rgba(72, 224, 202, 0.22), transparent 60%),
+      radial-gradient(820px 500px at 52% 96%, rgba(255, 168, 214, 0.18), transparent 62%),
+      linear-gradient(180deg, #F5F7FD 0%, #EDF1FA 55%, #F2F5FC 100%);
+    color: var(--ink-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+}
+
+.font-mono-num {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================
+   LIQUID GLASS + AGAR-AGAR MATERIAL SYSTEM
+   ========================================================= */
+
+/* Primary Liquid Glass Surface (Main Cards) */
+.liquid-glass {
+  position: relative;
+  border-radius: 26px;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.56) 54%,
+    rgba(244, 247, 255, 0.68) 100%
+  );
+  backdrop-filter: blur(26px) saturate(195%);
+  -webkit-backdrop-filter: blur(26px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 4px rgba(108, 100, 255, 0.08),
+    inset 1.5px 0 1px rgba(255, 255, 255, 0.62),
+    0 16px 38px -14px rgba(72, 82, 148, 0.16),
+    0 3px 10px -2px rgba(20, 22, 31, 0.05);
+}
+
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 255, 255, 0.14) 26%,
+    rgba(255, 255, 255, 0) 52%
+  );
+}
+
+/* Backwards-compatible alias so any aave-card inherits Liquid Glass */
+.aave-card {
+  position: relative;
+  border-radius: 26px;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.56) 54%,
+    rgba(244, 247, 255, 0.68) 100%
+  );
+  backdrop-filter: blur(26px) saturate(195%);
+  -webkit-backdrop-filter: blur(26px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 4px rgba(108, 100, 255, 0.08),
+    inset 1.5px 0 1px rgba(255, 255, 255, 0.62),
+    0 16px 38px -14px rgba(72, 82, 148, 0.16),
+    0 3px 10px -2px rgba(20, 22, 31, 0.05);
+}
+
+/* Inner Liquid Jelly Cushion (Stat Boxes, Audio Dock, Signal Cards) */
+.liquid-subcard {
+  position: relative;
+  border-radius: 20px;
+  background: linear-gradient(
+    158deg,
+    rgba(255, 255, 255, 0.74) 0%,
+    rgba(244, 247, 255, 0.48) 100%
+  );
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  box-shadow:
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.96),
+    inset 0 -1.5px 3px rgba(99, 91, 255, 0.07),
+    0 6px 18px -8px rgba(72, 82, 148, 0.12);
+}
+
+/* Floating Frosted Liquid Navbar */
+.liquid-nav {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(248, 250, 255, 0.62) 100%
+  );
+  backdrop-filter: blur(28px) saturate(210%);
+  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.84);
+  box-shadow:
+    inset 0 -1px 0 rgba(124, 117, 255, 0.09),
+    0 8px 28px -14px rgba(62, 72, 138, 0.14);
+}
+
+/* Concave Glass Well for Tab Switchers & Search Bar */
+.liquid-well {
+  background: linear-gradient(
+    180deg,
+    rgba(229, 235, 250, 0.54) 0%,
+    rgba(246, 248, 255, 0.64) 100%
+  );
+  backdrop-filter: blur(16px) saturate(175%);
+  -webkit-backdrop-filter: blur(16px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    inset 0 2px 6px rgba(74, 86, 145, 0.09),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.92);
+}
+
+/* Plump Floating Liquid Glass Active Tab Bubble */
+.liquid-tab-bubble {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(246, 248, 255, 0.82) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 2px rgba(99, 91, 255, 0.1),
+    0 5px 14px -4px rgba(72, 82, 148, 0.18),
+    0 1px 3px rgba(20, 22, 31, 0.06);
+}
+
+/* Glossy Translucent Indigo "Agar-Agar" Primary Button */
+.jelly-btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    145deg,
+    rgba(132, 120, 255, 0.94) 0%,
+    rgba(99, 91, 255, 0.94) 52%,
+    rgba(78, 66, 234, 0.96) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  color: #FFFFFF;
+  box-shadow:
+    inset 0 2.5px 2px rgba(255, 255, 255, 0.56),
+    inset 0 -3px 6px rgba(38, 26, 142, 0.34),
+    0 10px 24px -6px rgba(99, 91, 255, 0.52),
+    0 2px 6px rgba(99, 91, 255, 0.24);
+}
+
+.jelly-btn-primary::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 2px;
+  height: 44%;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* Glossy Obsidian Dark Jelly Button */
+.jelly-btn-dark {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    152deg,
+    rgba(50, 56, 82, 0.92) 0%,
+    rgba(22, 25, 38, 0.96) 60%,
+    rgba(14, 16, 26, 0.98) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+  box-shadow:
+    inset 0 2px 1.5px rgba(255, 255, 255, 0.34),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.44),
+    0 10px 22px -7px rgba(20, 22, 36, 0.44);
+}
+
+.jelly-btn-dark::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 2px;
+  height: 40%;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* Crystal Clear Liquid Glass Secondary Pill Button */
+.jelly-btn-glass {
+  position: relative;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(244, 247, 255, 0.62) 100%
+  );
+  backdrop-filter: blur(16px) saturate(185%);
+  -webkit-backdrop-filter: blur(16px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -1.5px 2px rgba(99, 91, 255, 0.08),
+    0 6px 16px -6px rgba(72, 82, 148, 0.16),
+    0 1px 3px rgba(20, 22, 31, 0.04);
+}
+
+.jelly-btn-glass:hover {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(242, 244, 255, 0.78) 100%
+  );
+  border-color: rgba(255, 255, 255, 1);
+}
+
+/* Soft Translucent Jelly Badges */
+.jelly-badge-indigo {
+  background: linear-gradient(155deg, rgba(124, 114, 255, 0.16), rgba(99, 91, 255, 0.09));
+  border: 1px solid rgba(132, 122, 255, 0.28);
+  color: #4D44DF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.jelly-badge-mint {
+  background: linear-gradient(155deg, rgba(34, 211, 188, 0.18), rgba(13, 148, 136, 0.09));
+  border: 1px solid rgba(13, 148, 136, 0.26);
+  color: #0B7A70;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+.jelly-badge-amber {
+  background: linear-gradient(155deg, rgba(251, 191, 36, 0.22), rgba(217, 119, 6, 0.1));
+  border: 1px solid rgba(217, 119, 6, 0.26);
+  color: #A14A07;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+/* =========================================================
+   AMBIENT PASTEL REFRACTION ORBS & AGAR-AGAR KEYFRAMES
+   ========================================================= */
+
+@keyframes float-orb-a {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(38px, 26px, 0) scale(1.08);
+  }
+}
+
+@keyframes float-orb-b {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-44px, 32px, 0) scale(0.94);
+  }
+}
+
+@keyframes float-orb-c {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -30px, 0) scale(1.06);
+  }
+}
+
+.orb-float-a {
+  animation: float-orb-a 16s ease-in-out infinite;
+}
+
+.orb-float-b {
+  animation: float-orb-b 20s ease-in-out infinite;
+}
+
+.orb-float-c {
+  animation: float-orb-c 18s ease-in-out infinite;
+}
+
+@keyframes flow-dot {
+  0% {
+    stroke-dashoffset: 24;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-flow {
+  stroke-dasharray: 4 4;
+  animation: flow-dot 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-float-a,
+  .orb-float-b,
+  .orb-float-c,
+  .animate-flow {
+    animation: none !important;
+  }
+}
