@@ -1,125 +1,157 @@
 # CADENCE: Autonomous Multi-Subnet Quantitative Broadcast Studio
 
-**2026 Bittensor Global Hackathon | Track 3: Build with Bittensor Subnets**
-**Checkpoint #1: Project Proposal** *(Target Submission: Before Dec 9, 2026, 19:30 WIB / 12:30 UTC)*
+**2026 Bittensor Global Hackathon · Track 3: Build with Bittensor Subnets**  
+**Checkpoint #1: Project Proposal** *(Submitted ahead of Dec 9, 2026, 19:30 WIB / 12:30 UTC)*
 
 ---
 
 ## Executive Summary
 
 - **Project Name**: CADENCE
-- **Track**: Track 3 — Build with Bittensor Subnets
-- **Live Working Demo**: [https://cadence.faizzz.web.id](https://cadence.faizzz.web.id) *(Mirror: [cadence-gold-delta.vercel.app](https://cadence-gold-delta.vercel.app))*
+- **Selected Track**: Track 3 — Build with Bittensor Subnets
+- **Live Working Prototype**: [https://cadence.faizzz.web.id](https://cadence.faizzz.web.id) *(Vercel mirror: [cadence-gold-delta.vercel.app](https://cadence-gold-delta.vercel.app))*
 - **Open-Source Repository**: [https://github.com/Faiz-abdurrachman/cadence](https://github.com/Faiz-abdurrachman/cadence)
-- **Subnets Orchestrated**: 6 distinct live Bittensor mainnet subnets (`SN19`, `SN22`, `SN91`, `SN6`, `SN64` with `SN28`/`SN53` failover, `SN117`)
+- **Distinct Bittensor Mainnet Subnets**: **6** (`SN19`, `SN22`, `SN91`, `SN6`, `SN64` with automatic failover to `SN28`/`SN53`, and `SN117`) — targeting the full **+10 multi-subnet bonus (110/100 max ceiling)**
 
-> CADENCE is an autonomous quantitative market and on-chain intelligence broadcast studio powered by 6 distinct live Bittensor mainnet subnets. Given any crypto asset, Bittensor subnet, or macro topic, CADENCE queries live multi-chain RPC state (SN19 blockmachine), scrapes breaking web and X catalysts (SN22 Desearch), runs zero-shot probabilistic time-series forecasting (SN91 Ephemeris), cross-checks decentralized knowledge-graph forecasters (SN6 Numinous), synthesizes a cited briefing inside hardware TEEs (SN64 Chutes with SN28/SN53 failover), and renders studio voice narration plus editorial visuals (SN117 EveryFrame) in seconds for ~$0.07 per dispatch (~95.9% cheaper than centralized SaaS), while exposing an MCP server endpoint for external AI agents.
+> CADENCE turns any crypto asset, Bittensor dTAO subnet, or macro topic into a verifiable, studio-narrated quantitative intelligence briefing by orchestrating **6 distinct live Bittensor mainnet subnets** in parallel. Every dispatch combines live multi-chain RPC state (`SN19`), real-time web and X catalysts (`SN22`), zero-shot probabilistic `P10/P50/P90` time-series forecasts (`SN91`), decentralized knowledge-graph forecaster consensus (`SN6`), hardware-TEE synthesis with automatic failover (`SN64` → `SN28`/`SN53`), and studio voice/visual generation (`SN117`) for **`$0.0655` per dispatch** (**`95.9%` cheaper** than the `$1.60` centralized SaaS equivalent), while exposing a JSON-RPC 2.0 **MCP endpoint** (`POST /api/mcp`) for external AI agents.
+
+![CADENCE Live Briefing Interface](screenshots/briefing.png)
 
 ---
 
 ## 1. Problem Statement
 
-Crypto funds, DAO treasury operators, Bittensor subnet teams, and independent analysts spend hours every morning stitching together five separate centralized subscriptions to produce daily market and protocol briefings: a search API (Perplexity), an X/Twitter firehose ($5,000/month for X Pro API), a charting/forecasting stack, a frontier LLM (Claude or GPT), and generative voice/media tools (ElevenLabs and Runway). That stack costs $200 to $1,000+ per month in fixed seats and ~$1.45 per produced briefing, yet still lacks calibrated statistical price distributions and verifiable data provenance.
+Crypto funds, DAO treasury teams, Bittensor subnet operators, and independent analysts spend hours every morning stitching together five separate centralized subscriptions just to build a daily market briefing: a search API (Perplexity), an X/Twitter firehose (`$5,000/month` for X Pro API), a multi-chain RPC provider (Alchemy/QuickNode), a frontier LLM (Claude/GPT), and generative voice/media tools (ElevenLabs/Runway). That centralized stack costs **`$200–$1,000+/month` in fixed seats** plus **`~$1.60` per produced briefing**, yet still fails at quantitative forecasting (vanilla LLMs hallucinate point estimates instead of producing calibrated probability cones) and provides zero verifiable data provenance.
 
-At the same time, Bittensor Finney mainnet already hosts production-grade specialized AI commodities across 134 active subnets, including 19 live on-chain Gamma-enabled `services.json` manifests (verified at Finney Block `9,664,896`, Dec 7, 2026). Yet on-chain Gamma telemetry (`Litmus Index`, Block `9,664,599`) reveals a stark consumer gap: out of `$167,993` spent in Gamma over 17 days, **81.1% (`$136,263`) went to a single GPU rental subnet (SN51 Lium)**, while `$54,488` sits stranded across fragmented per-subnet deposits. End users and agents lack a cohesive consumer application that composes Bittensor's distinct modalities into a finished, verifiable product.
+Meanwhile, Bittensor Finney mainnet already runs specialized AI commodities across **134 active subnets**, including **19 live on-chain Gamma-enabled `services.json` manifests** (verified directly at Finney block `9,664,896` via `btcli service list --all --json`). Yet on-chain Gamma spend telemetry (`Litmus Index`, Finney block `9,664,599`) exposes a major consumer-layer gap: out of `$167,993` spent in Gamma over 17 days, **81.1% (`$136,263`) went to a single GPU rental subnet (`SN51 Lium`)**, while `$54,488` sat fragmented across individual subnet deposits. The ecosystem lacks a flagship consumer application proving that composing multiple distinct Bittensor subnets beats centralized AI on cost, specialization, and verifiability.
 
 ---
 
 ## 2. Proposed Solution: CADENCE
 
-**CADENCE** turns any live crypto asset, Bittensor dTAO subnet, or macro catalyst into a playable, quantitatively grounded **Intelligence Dispatch** in ~12 seconds.
+A user opens [cadence.faizzz.web.id](https://cadence.faizzz.web.id), picks a curated beat (**`TAO Bittensor Pulse`**, **`ETH & Base`**, **`Bitcoin Macro`**) or enters any custom asset/macro topic, and clicks **`New Dispatch`** (or calls `POST /api/mcp` from an AI agent). CADENCE runs a parallel 3-stage pipeline across **6 distinct live Bittensor mainnet subnets**, streaming every hop over Server-Sent Events (SSE) into a clean 3-tab interface:
 
-A user selects a live beat (such as *ETH & Base L2 Activity Pulse*, *Bittensor dTAO Emission & Alpha Brief*, or any custom ticker/topic) and clicks **Generate Live Dispatch**. CADENCE executes a parallel 3-stage pipeline across **6 distinct live Bittensor mainnet subnets** (targeting the full **+10 multi-subnet bonus** for a **110/100** score ceiling) and streams every hop live into an editorial broadcast studio:
+1. **`Briefing` Tab**:
+   - **Hero Dispatch Card**: Conviction badge, headline, live spot price + 24h delta, 12-hour `P50` median target, upside probability, and an inline **Audio Briefing** player (`SN117` ElevenLabs v4 Turbo with smooth waveform and expandable transcript).
+   - **Interactive Quantile Forecast Envelope (`SN91 Ephemeris`)**: Hoverable `P10 / P50 / P90` probabilistic price cone computed over live hourly market data — a statistical capability standard chat LLMs cannot provide.
+   - **Tabbed `Live Signals` Feed**: Switches cleanly between cited Web/X **Catalysts** (`SN22`), **SN6 DKG** forecaster leaderboard & live calls (`SN6`), and live **On-Chain** block/gas heads for Finney, Ethereum, and Base (`SN19`).
+2. **`Subnets (6)` Tab**:
+   - Interactive live orchestration flow diagram displaying each NetUID, execution mode (`Live Keyless`, `Gamma Live`, `Live Mainnet`, or transparent `Open Probe`), real-time latency (`ms`), automatic failover target (`SN28 SayGM` / `SN53 engy`), on-chain publisher hotkey, and clickable `services.json` manifest links.
+3. **`Receipts & API` Tab**:
+   - Itemized Bittensor-vs-Cloud cost comparison (**`$0.0655` vs `$1.60` · `95.9%` reduction**), Gamma burn estimate, Track 3 bonus tracker, one-click **Download Receipt JSON**, and ready-to-run **Agentic MCP cURL** snippet.
 
-1. **Verified On-Chain State**: Live block headers, gas metrics, and chain telemetry directly from Ethereum, Base, and Bittensor Finney.
-2. **Cited Real-Time Catalysts**: Fresh X/Twitter and web developments with clickable primary source URLs.
-3. **Probabilistic Quantile Forecast Fan Chart**: Zero-shot time-series foundation models (`chronos2`, `timesfm25`) compute interactive **P10 / P50 / P90** confidence bands and upside/downside probability envelopes, a statistical capability vanilla LLMs cannot perform.
-4. **Decentralized Forecaster Cross-Check**: Live miner conviction and entity-relationship calls from Bittensor's decentralized knowledge graph.
-5. **Studio Audio Narration & Editorial Visual**: Synchronized voiceover briefing and bespoke visual keyframe ready to play, share, or embed, accompanied by a downloadable **Cryptographic Multi-Subnet Provenance & Cost Receipt**.
+<details>
+<summary>Inspect Live Prototype Screenshots: 6-Subnet Orchestration Flow & Cost/Provenance Ledger</summary>
+
+![CADENCE 6-Subnet Orchestration Flow](screenshots/subnets.png)
+![CADENCE Verifiable Cost Ledger and MCP](screenshots/receipts.png)
+
+</details>
 
 ---
 
 ## 3. Bittensor Multi-Subnet Integration Plan (6 Distinct Live Modalities)
 
-Every subnet in CADENCE owns a distinct commodity. Removing any single subnet removes a core product capability (zero redundant LLM wrappers, zero decorative badges). All endpoints below were probed and verified live on Finney mainnet on **Dec 7, 2026**:
+Every subnet in CADENCE owns a distinct, load-bearing commodity. Removing any subnet removes a core product feature — zero duplicate LLM wrappers, zero decorative integrations. All endpoints and publisher hotkeys below were probed and verified live on Finney mainnet:
 
 | Stage | NetUID | Subnet | Distinct Modality | Live Verified Endpoint | Auth / Billing Mode | Role in CADENCE |
 | :---: | :---: | :--- | :--- | :--- | :--- | :--- |
-| **1A** | **SN19** | **blockmachine** | Multi-Chain JSON-RPC | `POST https://rpc.blockmachine.io`, `rpc-eth.blockmachine.io`, `rpc-base.blockmachine.io` | Free unsigned tier (+ Gamma `btauth/1`) | Fetches live Bittensor, Ethereum, and Base block height, gas, and on-chain telemetry (`~650ms`). |
-| **1B** | **SN22** | **Desearch** | Real-Time Web & X Search | `POST https://api.desearch.ai/search`, `/desearch/ai/search`, `/twitter` | API key / Gamma `btauth/1` (`$0.0004/item`) | Retrieves breaking X posts, protocol releases, and cited web sources in real time. |
-| **1C** | **SN91** | **Ephemeris** *(Cascade)* | Probabilistic Time-Series ML | `POST https://api.cascade.industries/api/v1/forecast` | Gamma `btauth/1` / OAuth (`$0.005/ensemble`) | Runs zero-shot foundation models (`chronos2`, `timesfm25`, `patchtst`) over recent numeric series to generate interactive P10/P50/P90 forecast bands. |
-| **1D** | **SN6** | **Numinous** | DKG Forecaster Consensus | `GET https://api.numinouslabs.io/api/v3/dkg/{rounds,board,calls}` & `/api/v1/deep-research/` | Keyless public API (free, CORS-open) | Cross-checks active Bittensor miner forecasts, accuracy leaderboards, and entity-level macro signals. |
-| **2** | **SN64** *(Failover: SN28 / SN53)* | **Chutes TEE** *(Rayon Labs)* | Hardware-TEE LLM Synthesis | `POST https://llm.chutes.ai/v1/chat/completions` (`Qwen4-35B-A3B-TEE`) | Gamma `btauth/1` / API key (`$0.04/M in`) | Synthesizes all Stage 1 telemetry into structured dispatch JSON, a tight 45-second broadcast script, and visual art direction. Auto-fails over to **SN28 SayGM** or **SN53 engy** on 5xx/timeout. |
-| **3** | **SN117** | **EveryFrame** | Generative Voice & Visual Media | `POST https://app.everyframe.studio/api/v1/speech` (`eleven-v4-turbo`) & `/render` (`Flux-3-Max` / optional `MAGI-2`) | Gamma `btauth/1` / API key (`$0.04/1k chars`) | Produces studio-grade voice narration and broadcast keyframe visuals in parallel (with optional async 1080p video upgrade). |
+| **1A** | **SN19** | **blockmachine** | Multi-Chain JSON-RPC | `POST https://rpc.blockmachine.io`, `rpc-eth.blockmachine.io`, `rpc-base.blockmachine.io` | **Live Keyless** unsigned (+ Gamma `btauth/1`) | Fetches live Finney, Ethereum, and Base block heights and gas fees (`~115–325ms`). |
+| **1B** | **SN22** | **Desearch** | Real-Time Web & X Search | `POST https://api.desearch.ai/search` (`count: 10`, raw `Authorization` header) | `DESEARCH_API_KEY` ($5 free tier) or Gamma `btauth/1` (`$0.003/dispatch`) | Retrieves breaking X posts, protocol news, and cited web passages. |
+| **1C** | **SN91** | **Ephemeris** *(Cascade)* | Probabilistic Time-Series ML | `POST https://api.cascade.industries/api/v1/forecast` | `EPHEMERIS_API_KEY` or Gamma `btauth/1` (`$0.005/ensemble`) | Runs zero-shot foundation models (`chronos2`, `timesfm25`) over live OHLCV series to compute `P10/P50/P90` forecast bands. |
+| **1D** | **SN6** | **Numinous** | DKG Forecaster Consensus | `GET https://api.numinouslabs.io/api/v3/dkg/{rounds,board,calls}` | **Live Keyless** public API (free, CORS-open) | Cross-checks active Bittensor miner forecasts, accuracy leaderboards, and entity-relationship calls. |
+| **2** | **SN64** *(Failover: SN28 / SN53)* | **Chutes TEE** *(Rayon Labs)* | Hardware-TEE LLM Synthesis | `POST https://llm.chutes.ai/v1/chat/completions` (`Qwen/Qwen4-35B-A3B-TEE`) | `CHUTES_API_KEY` or Gamma `btauth/1` (`$0.04/M in · $0.25/M out`) | Synthesizes all Stage 1 telemetry into structured briefing JSON, headline, and 45-second narration script. Automatically fails over to **SN28 SayGM** or **SN53 engy** on 5xx/timeout. |
+| **3** | **SN117** | **EveryFrame** | Generative Voice & Visual Media | `POST https://app.everyframe.studio/api/v1/{speech,render}` (`eleven-v4-turbo`, `flux-3-max`) | `EVERYFRAME_API_KEY` or Gamma `btauth/1` (`$0.04/1k chars`) | Generates studio voiceover narration and editorial visuals in parallel. |
 
-*(Optional Storage Extension: **SN75 Hippius** zero-egress decentralized storage for archiving dispatch audio/visual bundles and provenance manifests.)*
+*(Optional Storage Extension for Final Submission: **SN75 Hippius** decentralized storage for immutable dispatch audio/receipt archiving.)*
 
-### Bittensor v11 Protocol Integration
-- **On-Chain Service Discovery**: Reads live Finney `services.json` documents (`bt.services.discover()` + `api.metagraph.sh`) to verify active NetUIDs and on-chain publisher hotkeys dynamically instead of relying on stale static subnet maps.
-- **Dual-Rail Execution (`btauth/1` Gamma + PAYG Keys)**: Supports Ed25519 hotkey-signed requests (`X-Bittensor-Signature`) against Gamma-enabled subnets alongside standard PAYG API keys, surfacing real USD spend and Alpha-burn telemetry inside every dispatch receipt.
-- **Resilience Against Subnet Latency Variance**: Live Finney audits show p95 latencies swinging up to 12x across subnets. CADENCE executes Stage 1 (`SN19, SN22, SN91, SN6`) concurrently, streams incremental progress over Server-Sent Events (SSE), enforces strict per-hop timeouts, and triggers automatic circuit-breaker failover on inference (`SN64` to `SN28`/`SN53`) with honest status reporting.
+### Bittensor v11 Protocol Engineering & Honesty Guarantees
+- **Live Finney Service Discovery (`src/lib/discovery.ts`)**: Queries live `services.json` manifests and `api.metagraph.sh` (3-minute cache + 15-second forced-refresh cooldown) to verify reachability, latency, and on-chain publisher hotkeys across the 134-subnet Finney registry.
+- **Normative Bittensor v11 `btauth/1` Signer (`src/lib/btauth.ts`)**: Implemented with Node native `crypto` (Ed25519 RFC 8032 + SHA-256 canonical payload + BigInt nanosecond nonces), unit-tested directly against the official Bittensor v11 signed-request golden vector.
+- **Dual-Rail Auth & Zero Fake Claims**: Every hop reports its exact `ExecutionMode` (`LIVE_KEYLESS`, `LIVE_GAMMA_BTAUTH`, `LIVE_API_KEY`, or `OPEN_PROBE_FALLBACK`) in both the UI and downloadable JSON receipt. With zero keys configured, `SN19` and `SN6` run live immediately while paid hops probe each subnet's live open endpoints and transparently degrade until funded via `.env.local`, Vercel env vars, or the in-app **`Keys`** modal (stored in browser memory only).
+- **Resilience to Subnet Latency Variance**: Stage 1 executes all four intelligence feeds concurrently, streams progress over SSE (`POST /api/dispatch/stream`), enforces strict per-hop timeouts, and triggers automatic circuit-breaker failover (`SN64` → `SN28` → `SN53`).
 
 ---
 
 ## 4. Technical Architecture
 
-```
-User / Judge / External MCP Agent
+```text
+User / Judge / External AI Agent (Claude Code, Cursor, Trading Bot)
         │
         ▼
-CADENCE Web Studio (Next.js App Router + TypeScript + Custom SVG/Canvas Telemetry)
-        │  POST /api/dispatch/stream (SSE)  |  POST /api/mcp (Agent Tool)
+CADENCE Web Studio (Next.js 16 App Router · TypeScript · Tailwind v4 · Framer Motion)
+        │  POST /api/dispatch/stream (SSE, maxDuration=60)
+        │  POST /api/mcp (JSON-RPC 2.0 MCP: generate_dispatch, get_subnet_registry, list_dispatches)
+        │  GET  /api/subnets/status  |  GET /api/dispatches/[id]
         ▼
-Parallel Multi-Subnet Orchestrator + Finney Service Discovery (services.json / metagraph.sh)
-   ├── Stage 1 (Parallel, ~2.5s):
-   │     ├── SN19 blockmachine  ──► Live Finney / ETH / Base JSON-RPC Telemetry
-   │     ├── SN22 Desearch      ──► Live Web & X/Twitter Cited Catalysts
+Parallel Multi-Subnet Orchestrator + Finney Discovery + Rate Limiter & Input Sanitizer
+   ├── Stage 1 (Parallel Fan-Out):
+   │     ├── SN19 blockmachine  ──► Live Finney / ETH / Base JSON-RPC Headers & Gas
+   │     ├── SN22 Desearch      ──► Live Web & X/Twitter Cited Catalysts (URL-sanitized)
    │     ├── SN91 Ephemeris     ──► P10 / P50 / P90 Zero-Shot Quantile Forecast
-   │     └── SN6  Numinous      ──► Live DKG Forecaster Consensus & Miner Calls
-   ├── Stage 2 (~1.5s):
-   │     └── SN64 Chutes TEE    ──► Script + Structured Takeaways + Art Prompt
-   │         (Circuit-breaker failover -> SN28 SayGM / SN53 engy)
-   └── Stage 3 (Parallel, ~5s):
-         └── SN117 EveryFrame   ──► ElevenLabs v4 Turbo Audio + Flux-3-Max Visual
+   │     └── SN6  Numinous      ──► Live DKG Forecaster Leaderboard & Macro Calls
+   ├── Stage 2 (TEE Synthesis + Circuit-Breaker Failover):
+   │     └── SN64 Chutes TEE    ──► Headline + Structured Takeaways + 4-Segment Script
+   │         └─ Auto-Failover ──► SN28 SayGM  ─► SN53 engy
+   └── Stage 3 (Studio Media):
+         └── SN117 EveryFrame   ──► ElevenLabs v4 Turbo Narration + Flux-3-Max Visual
         │
         ▼
-Playable Editorial Dispatch + Interactive Quantile Chart + Verifiable Provenance Receipt
+Interactive Briefing · Quantile Fan Chart · 6-Subnet Flow Graph · Downloadable JSON Receipt
 ```
 
-### Core Interface Components
-1. **Live 6-Subnet Execution Graph**: Real-time node graph animating each NetUID hop, live latency (`ms`), failover events, and per-call cost as SSE events arrive.
-2. **Editorial Broadcast Player**: Synchronized audio waveform playback (`SN117`), interactive hoverable **Ephemeris P10/P50/P90** forecast cone (`SN91`), live on-chain ticker strip (`SN19`), clickable cited X/web cards (`SN22`), and `SN6` consensus panel.
-3. **Provenance & Unit-Economics Receipt Drawer**: Verifies every NetUID, publisher hotkey, latency, raw output slice, and side-by-side cost comparison against centralized providers (`~$0.07` vs `~$1.45` per dispatch).
-4. **Programmatic API & MCP Server**: Exposes `/api/dispatches/[id]` and a standard MCP endpoint so external AI agents, trading desks, and Telegram/Discord channels can trigger or subscribe to daily dispatches.
+### Production Security Posture (Live on `cadence.faizzz.web.id`)
+- HTTPS/TLS + 2-year HSTS, strict Content-Security-Policy (`frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `Permissions-Policy`.
+- IP rate limiting enforced across both `/api/dispatch/stream` and `/api/mcp` (`generate_dispatch`), timing-safe judge token validation (`crypto.timingSafeEqual`), 180-character topic sanitization, and strict `http/https` protocol validation on all external catalyst links.
 
 ---
 
 ## 5. Competitive Advantage vs Centralized AI
 
-| Metric | Centralized Stack *(Perplexity + Claude + ElevenLabs + Runway + X API)* | **CADENCE on Bittensor (6 Live Subnets)** | Concrete Edge |
+| Metric | Centralized Stack *(Alchemy + Perplexity + X Pro + Forecast API + Claude + ElevenLabs)* | **CADENCE on Bittensor (6 Subnets)** | Measured Edge |
 | :--- | :--- | :--- | :--- |
-| **Inference Cost (1M tokens)** | `$3.00 in / $15.00 out` (Claude Sonnet) | `$0.04 in / $0.25 out` (**SN64 Chutes TEE**) | **75x cheaper** with hardware TEE privacy |
-| **Real-Time X + Web Intel** | `$5,000/mo` X Pro API + `$1–$5/1k` Perplexity | `$0.0004/item` (**SN22 Desearch**, refunds failures) | Bypasses $5k/mo social paywall |
-| **Quantitative Forecasting** | LLMs hallucinate point estimates | Zero-shot `chronos2`/`timesfm25` quantiles (**SN91**, `$0.005`) | True statistical P10/P50/P90 distributions |
-| **Voice & Visual Generation** | `$0.18–$0.30/1k chars` + multiple monthly plans | `$0.04/1k chars` + unified hotkey (**SN117 EveryFrame**) | **4x–7x cheaper TTS**, one billing rail |
-| **Total Cost per Dispatch** | **`~$1.45` + `$200+/mo` fixed seats** | **`~$0.07` pay-per-dispatch, `$0` fixed seats** | **~95% lower unit cost** + verifiable receipts |
+| **Multi-Chain RPC (`SN19`)** | `$0.02` (Alchemy / QuickNode) | `$0.0000` (Free unsigned tier) | Zero-key multi-chain settlement state |
+| **Real-Time X + Web (`SN22`)** | `$0.25` amortized + `$5,000/mo` X Pro API | `$0.0030` (`$5` free starter credit) | Bypasses $5k/mo social paywall |
+| **Quantile Forecast (`SN91`)** | `$0.35` institutional API *(or LLM hallucinations)* | `$0.0050` (`chronos2`/`timesfm25`) | Calibrated `P10/P50/P90` distributions |
+| **DKG Consensus (`SN6`)** | `$0.15` proprietary macro feed | `$0.0000` (Keyless open DKG) | Transparent miner-scored forecasts |
+| **TEE Inference (`SN64`)** | `$0.18` (Claude Sonnet 4.6) | `$0.0004` (`Qwen4-35B-A3B-TEE`) | **75x lower input cost** + hardware TEE |
+| **Studio Voice & Visual (`SN117`)** | `$0.65` (ElevenLabs Pro + Runway) | `$0.0571` (`eleven-v4-turbo` + `flux-3-max`) | **4x–7x cheaper TTS**, single billing rail |
+| **Total per Dispatch** | **`$1.60` + `$200+/mo` fixed seats** | **`$0.0655` pay-per-dispatch, `$0` seats** | **`95.9%` lower unit cost** + JSON receipts |
 
 ---
 
 ## 6. Commercialization & Growth Path
 
-- **Initial Beachhead**: Bittensor's **134+ active subnet teams**, crypto research desks, DAO governance delegates, and X alpha media accounts who publish daily or weekly ecosystem briefings.
-- **Monetization Model**: Pay-per-dispatch (`$0.25–$0.50` retail via Stripe or agentic `x402` USDC micropayments, maintaining >70% gross margin over `~$0.07` wholesale subnet cost) plus automated daily scheduled subscriptions for Telegram/Discord/web embeds.
-- **Bittensor Flywheel**: Inbound fiat/USDC revenue automatically converts into per-subnet **Gamma credits**, directly burning subnet Alpha across SN22, SN64, SN91, SN117, and SN19 on every generated dispatch.
+- **Initial Beachhead**: Bittensor's **134+ active subnet teams**, crypto research desks, DAO governance delegates, and trading communities publishing daily/weekly market briefings.
+- **Unit Economics & Monetization**: Retail pay-per-dispatch (`$0.25–$0.50` via Stripe or agentic `x402` USDC micropayments, yielding **>75% gross margin** over `$0.0655` wholesale cost) plus scheduled daily broadcast subscriptions for Telegram, Discord, and web embeds.
+- **Bittensor Alpha Burn Flywheel**: Inbound fiat/USDC revenue converts into per-subnet **Gamma credits**, automatically burning subnet Alpha across `SN22`, `SN91`, `SN64`, `SN117`, and `SN19` on every generated dispatch.
 
 ---
 
-## 7. Development Roadmap
+## 7. Live Verification & Reproducibility
 
-| Milestone | Target Window | Concrete Deliverables |
-| :--- | :--- | :--- |
-| **Checkpoint #1: Proposal** | **Dec 7 – Dec 9, 2026** *(Before 19:30 WIB)* | Finalize architecture, live-verified 6-subnet endpoint audit, submit proposal doc via HackQuest Typeform. |
-| **Phase 3A: Live Subnet Core** | **Dec 10 – Dec 15, 2026** | Implement all 6 live subnet adapters (`SN19, SN22, SN91, SN6, SN64/SN28/SN53, SN117`), `btauth/1` Gamma signer, parallel SSE orchestrator, circuit-breaker failover, and automated integration tests. |
-| **Checkpoint #2: Working PoC** | **Dec 16 – Dec 22, 2026** *(Before 22:59 WIB)* | Build editorial web studio UI (Live Execution Graph, Ephemeris Fan Chart, Audio Player, Provenance Drawer), deploy live public demo URL, submit Checkpoint #2 prototype. |
-| **Phase 4: Polish & MCP** | **Jan 3 – Jan 10, 2027** | Ship MCP server endpoint + JSON embed API, optional async `MAGI-2` 1080p video render toggle, rate-limit hardening, and visual QA across desktop/mobile viewports. |
-| **Final Submission** | **Jan 11 – Jan 12, 2027** *(Before 22:59 WIB)* | Record 3-minute live audiovisual walkthrough video, publish reproducible open-source GitHub repo with live receipt logs, and submit Final Entry on HackQuest. |
+Judges can verify the live deployment immediately without setup:
+
+```bash
+# 1. Verify live Finney discovery across all 6 subnets
+curl -s https://cadence.faizzz.web.id/api/subnets/status
+
+# 2. List programmatic MCP tools exposed to AI agents
+curl -s -X POST https://cadence.faizzz.web.id/api/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+
+# 3. Run local typecheck + automated test suite (4/4 passing: btauth/1 golden vector, Ed25519 verify, bonus math, live Finney SN19/SN6)
+pnpm typecheck && pnpm test && pnpm build
+```
+
+---
+
+## 8. Development Roadmap
+
+| Milestone | Window | Status | Concrete Deliverables |
+| :--- | :--- | :---: | :--- |
+| **Checkpoint #1: Proposal & Early Live Prototype** | **Dec 7 – Dec 9, 2026** *(Before 19:30 WIB)* | **Shipped (Dec 7)** | Full 6-subnet architecture, `btauth/1` Ed25519 signer, Finney discovery, parallel SSE orchestrator, `SN64→SN28/SN53` failover, MCP server, 3-tab Liquid Glass UI, hardened production deployment at [cadence.faizzz.web.id](https://cadence.faizzz.web.id), 4/4 automated tests passing. |
+| **Checkpoint #2: Funded 6/6 Mainnet Execution** | **Dec 10 – Dec 22, 2026** *(Before 22:59 WIB)* | **Next** | Provision funded Gamma / PAYG credentials across `SN22`, `SN91`, `SN64`, and `SN117` so all **6/6 hops** execute `Live Mainnet / Gamma Live` end-to-end; render `SN117` `flux-3-max` cover visuals inline; add 5-minute preset response caching & daily budget guardrails. |
+| **Phase 4: Storage & Agent Ecosystem** | **Dec 23 – Jan 10, 2027** | **Planned** | Optional **SN75 Hippius** archival for immutable dispatch audio + receipts, shareable permalink dispatches (`/d/[id]`), optional async `MAGI-2` video clip toggle, and webhook delivery for Telegram/Discord desks. |
+| **Final Submission** | **Jan 11 – Jan 12, 2027** *(Before 22:59 WIB)* | **Planned** | Publish 3-minute live audiovisual walkthrough video demonstrating all 6 live mainnet hops, failover trigger, JSON provenance receipts, and live MCP agent invocation on HackQuest. |
