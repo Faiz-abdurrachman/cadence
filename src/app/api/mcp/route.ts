@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { discoverLiveSubnets } from "@/lib/discovery";
-import { listDispatches, runDispatchPipeline } from "@/lib/orchestrator";
+import { checkRateLimit, listDispatches, runDispatchPipeline } from "@/lib/orchestrator";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -106,6 +106,26 @@ export async function POST(req: NextRequest) {
     }
 
     if (toolName === "generate_dispatch") {
+      const ip =
+        req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+        req.headers.get("x-real-ip") ||
+        "local";
+      const judgeToken = req.headers.get("x-cadence-judge-token") ?? undefined;
+      const limit = checkRateLimit(ip, judgeToken);
+      if (!limit.allowed) {
+        return NextResponse.json(
+          {
+            jsonrpc: "2.0",
+            id,
+            error: {
+              code: -32029,
+              message: "Rate limit exceeded. Try again shortly or provide judge token.",
+            },
+          },
+          { status: 429 }
+        );
+      }
+
       const dispatch = await runDispatchPipeline({
         beatId: typeof args.beatId === "string" ? args.beatId : undefined,
         customTopic: typeof args.customTopic === "string" ? args.customTopic : undefined,

@@ -208,11 +208,14 @@ async function probeOne(seed: StaticSubnetSeed): Promise<SubnetManifestInfo> {
   }
 }
 
+const MIN_FORCE_REFRESH_MS = 15_000;
+
 export async function discoverLiveSubnets(forceRefresh = false): Promise<{
   manifests: SubnetManifestInfo[];
   finneyRegistryTotal: number;
 }> {
-  if (!forceRefresh && cache && Date.now() - cache.at < CACHE_TTL_MS) {
+  const cacheAge = cache ? Date.now() - cache.at : Infinity;
+  if (cache && ((!forceRefresh && cacheAge < CACHE_TTL_MS) || (forceRefresh && cacheAge < MIN_FORCE_REFRESH_MS))) {
     return {
       manifests: cache.manifests,
       finneyRegistryTotal: cache.finneyRegistryTotal,

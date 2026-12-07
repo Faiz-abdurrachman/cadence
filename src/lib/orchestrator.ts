@@ -93,8 +93,23 @@ export function computeEconomics(subnets: SubnetTelemetry[]): DispatchEconomics 
   };
 }
 
-// Simple in-memory IP rate limiter protecting live paid keys during judging
+// Bounded in-memory IP rate limiter protecting live paid keys during judging
 const rateBuckets = new Map<string, number[]>();
+const MAX_RATE_BUCKETS = 2000;
+
+function timingSafeEqualStr(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+export function sanitizeCustomTopic(raw?: string): string | undefined {
+  if (!raw || typeof raw !== "string") return undefined;
+  const cleaned = raw.replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, 180);
+  return cleaned || undefined;
+}
+
 export function checkRateLimit(
   ip: string,
   judgeToken?: string,
@@ -102,7 +117,7 @@ export function checkRateLimit(
   windowMs = 3_600_000
 ): { allowed: boolean; remaining: number } {
   const envJudge = process.env.CADENCE_JUDGE_TOKEN;
-  if (envJudge && judgeToken && judgeToken === envJudge) {
+  if (envJudge && judgeToken && timingSafeEqualStr(judgeToken, envJudge)) {
     return { allowed: true, remaining: 999 };
   }
   const now = Date.now();
@@ -112,6 +127,10 @@ export function checkRateLimit(
   }
   hits.push(now);
   rateBuckets.set(ip, hits);
+  if (rateBuckets.size > MAX_RATE_BUCKETS) {
+    const oldestIp = rateBuckets.keys().next().value;
+    if (oldestIp) rateBuckets.delete(oldestIp);
+  }
   return { allowed: true, remaining: maxPerWindow - hits.length };
 }
 
@@ -123,7 +142,8 @@ export async function runDispatchPipeline(params: {
 }): Promise<DispatchPayload> {
   const tStart = performance.now();
   const emit = params.onEvent ?? (() => {});
-  const beat = resolveBeat(params.beatId, params.customTopic);
+  const safeTopic = sanitizeCustomTopic(params.customTopic);
+  const beat = resolveBeat(params.beatId, safeTopic);
   const keys: RuntimeKeys = {
     desearchApiKey: params.keys?.desearchApiKey || process.env.DESEARCH_API_KEY,
     ephemerisApiKey: params.keys?.ephemerisApiKey || process.env.EPHEMERIS_API_KEY,

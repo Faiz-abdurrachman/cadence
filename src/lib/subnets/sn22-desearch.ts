@@ -14,6 +14,19 @@ const SN22_DOC = "https://www.desearch.ai/services.json";
  *   - Honest fallback: probes live services.json + public HN/Reddit/Crypto news leads labeled OPEN_PROBE_FALLBACK
  */
 
+function safeHttpUrl(raw: unknown, fallback: string): string {
+  if (typeof raw !== "string" || !raw.trim()) return fallback;
+  try {
+    const parsed = new URL(raw.trim());
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.toString();
+    }
+  } catch {
+    // Reject malformed or non-HTTP(S) schemes (e.g. javascript:)
+  }
+  return fallback;
+}
+
 async function fetchPublicCatalystFallback(query: string): Promise<CatalystItem[]> {
   const keyword =
     /ethereum|\beth\b|base/i.test(query)
@@ -42,14 +55,22 @@ async function fetchPublicCatalystFallback(query: string): Promise<CatalystItem[
     return (json.hits ?? [])
       .filter((h) => Boolean(h.title))
       .slice(0, 4)
-      .map((h) => ({
-        title: String(h.title),
-        source: h.url ? new URL(h.url).hostname.replace(/^www\./, "") : "news.ycombinator.com",
-        url: h.url || `https://news.ycombinator.com/item?id=${h.objectID}`,
-        snippet: `Indexed discussion by @${h.author ?? "community"} (${h.points ?? 0} pts). Add DESEARCH_API_KEY ($5 free) or Gamma hotkey for live SN22 X & web passages.`,
-        publishedAt: h.created_at,
-        channel: "web" as const,
-      }));
+      .map((h) => {
+        const hnFallback = `https://news.ycombinator.com/item?id=${encodeURIComponent(String(h.objectID ?? ""))}`;
+        const url = safeHttpUrl(h.url, hnFallback);
+        let host = "news.ycombinator.com";
+        try {
+          host = new URL(url).hostname.replace(/^www\./, "");
+        } catch {}
+        return {
+          title: String(h.title),
+          source: host,
+          url,
+          snippet: `Indexed discussion by @${h.author ?? "community"} (${h.points ?? 0} pts). Add DESEARCH_API_KEY ($5 free) or Gamma hotkey for live SN22 X & web passages.`,
+          publishedAt: h.created_at,
+          channel: "web" as const,
+        };
+      });
   } catch {
     return [];
   } finally {
@@ -129,7 +150,7 @@ export async function runSn22Desearch(
           usage_count?: number;
         };
         const items: CatalystItem[] = (json.results ?? []).slice(0, 6).map((r) => {
-          const url = String(r.url ?? r.link ?? "https://desearch.ai");
+          const url = safeHttpUrl(r.url ?? r.link, "https://desearch.ai");
           let host = "web";
           try {
             host = new URL(url).hostname.replace(/^www\./, "");

@@ -360,6 +360,7 @@ export function CadenceStudio() {
               type="text"
               value={customTopic}
               onChange={(e) => setCustomTopic(e.target.value)}
+              maxLength={180}
               placeholder="Ask about any asset or macro topic…"
               className="flex-1 bg-transparent px-3 text-[13.5px] text-[#121521] placeholder:text-[#7C849B] focus:outline-none"
             />
@@ -600,9 +601,9 @@ export function CadenceStudio() {
                       dispatch.catalysts.slice(0, 4).map((cat, idx) => (
                         <motion.a
                           key={idx}
-                          href={cat.url}
+                          href={/^https?:\/\//i.test(cat.url) ? cat.url : "https://desearch.ai"}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           {...jellyTileProps}
                           className="liquid-subcard block p-3.5 group"
                         >
