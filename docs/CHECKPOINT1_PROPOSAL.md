@@ -5,13 +5,15 @@
 
 ---
 
-## Quick Copy-Paste Fields for HackQuest Checkpoint #1 Typeform
+## Executive Summary
 
-- **Typeform URL**: `https://xsxo494365r.typeform.com/to/xCL8Loac`
-- **Project Name**: `CADENCE`
-- **Selected Track**: `Track 3: Build with Bittensor Subnets`
-- **Short Description (for Typeform text box)**:
-  > CADENCE is an autonomous quantitative market and on-chain intelligence broadcast studio powered by 6 distinct live Bittensor mainnet subnets. Given any crypto asset, Bittensor subnet, or macro topic, CADENCE queries live multi-chain RPC state (SN19 blockmachine), scrapes breaking web and X catalysts (SN22 Desearch), runs zero-shot probabilistic time-series forecasting (SN91 Ephemeris), cross-checks decentralized knowledge-graph forecasters (SN6 Numinous), synthesizes a cited briefing inside hardware TEEs (SN64 Chutes with SN28/SN53 failover), and renders studio voice narration plus editorial visuals (SN117 EveryFrame) in ~12 seconds for ~$0.07 per dispatch (~95% cheaper than centralized SaaS).
+- **Project Name**: CADENCE
+- **Track**: Track 3 — Build with Bittensor Subnets
+- **Live Working Demo**: [https://cadence.faizzz.web.id](https://cadence.faizzz.web.id) *(Mirror: [cadence-gold-delta.vercel.app](https://cadence-gold-delta.vercel.app))*
+- **Open-Source Repository**: [https://github.com/Faiz-abdurrachman/cadence](https://github.com/Faiz-abdurrachman/cadence)
+- **Subnets Orchestrated**: 6 distinct live Bittensor mainnet subnets (`SN19`, `SN22`, `SN91`, `SN6`, `SN64` with `SN28`/`SN53` failover, `SN117`)
+
+> CADENCE is an autonomous quantitative market and on-chain intelligence broadcast studio powered by 6 distinct live Bittensor mainnet subnets. Given any crypto asset, Bittensor subnet, or macro topic, CADENCE queries live multi-chain RPC state (SN19 blockmachine), scrapes breaking web and X catalysts (SN22 Desearch), runs zero-shot probabilistic time-series forecasting (SN91 Ephemeris), cross-checks decentralized knowledge-graph forecasters (SN6 Numinous), synthesizes a cited briefing inside hardware TEEs (SN64 Chutes with SN28/SN53 failover), and renders studio voice narration plus editorial visuals (SN117 EveryFrame) in seconds for ~$0.07 per dispatch (~95.9% cheaper than centralized SaaS), while exposing an MCP server endpoint for external AI agents.
 
 ---
 
@@ -54,7 +56,7 @@ Every subnet in CADENCE owns a distinct commodity. Removing any single subnet re
 
 ### Bittensor v11 Protocol Integration
 - **On-Chain Service Discovery**: Reads live Finney `services.json` documents (`bt.services.discover()` + `api.metagraph.sh`) to verify active NetUIDs and on-chain publisher hotkeys dynamically instead of relying on stale static subnet maps.
-- **Dual-Rail Execution (`btauth/1` Gamma + PAYG Keys)**: Supports sr25519 hotkey-signed requests (`X-Bittensor-Signature`) against Gamma-enabled subnets alongside standard PAYG API keys, surfacing real USD spend and Alpha-burn telemetry inside every dispatch receipt.
+- **Dual-Rail Execution (`btauth/1` Gamma + PAYG Keys)**: Supports Ed25519 hotkey-signed requests (`X-Bittensor-Signature`) against Gamma-enabled subnets alongside standard PAYG API keys, surfacing real USD spend and Alpha-burn telemetry inside every dispatch receipt.
 - **Resilience Against Subnet Latency Variance**: Live Finney audits show p95 latencies swinging up to 12x across subnets. CADENCE executes Stage 1 (`SN19, SN22, SN91, SN6`) concurrently, streams incremental progress over Server-Sent Events (SSE), enforces strict per-hop timeouts, and triggers automatic circuit-breaker failover on inference (`SN64` to `SN28`/`SN53`) with honest status reporting.
 
 ---
