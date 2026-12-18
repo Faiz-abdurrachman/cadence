@@ -121,9 +121,12 @@ export async function runSn64SynthesisWithFailover(params: {
   const { keys } = params;
   const gammaReady = hasGammaEd25519Credentials(keys.hotkeySs58, keys.ed25519SeedHex);
 
-  const chutesKey = keys.chutesApiKey || process.env.CHUTES_API_KEY || "";
-  const saygmKey = keys.saygmApiKey || process.env.SAYGM_API_KEY || "";
-  const engyKey = keys.engyApiKey || process.env.ENGY_API_KEY || "";
+  const chutesKey =
+    keys.chutesApiKey || (keys.suppressServerEnv ? "" : process.env.CHUTES_API_KEY || "");
+  const saygmKey =
+    keys.saygmApiKey || (keys.suppressServerEnv ? "" : process.env.SAYGM_API_KEY || "");
+  const engyKey =
+    keys.engyApiKey || (keys.suppressServerEnv ? "" : process.env.ENGY_API_KEY || "");
 
   const candidates: LlmProvider[] = [];
   if (chutesKey || gammaReady) {

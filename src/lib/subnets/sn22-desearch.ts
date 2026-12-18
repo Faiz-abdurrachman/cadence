@@ -87,7 +87,8 @@ export async function runSn22Desearch(
   telemetry: SubnetTelemetry;
 }> {
   const t0 = performance.now();
-  const apiKey = keys.desearchApiKey || process.env.DESEARCH_API_KEY || "";
+  const apiKey =
+    keys.desearchApiKey || (keys.suppressServerEnv ? "" : process.env.DESEARCH_API_KEY || "");
   const useGamma =
     !apiKey && hasGammaEd25519Credentials(keys.hotkeySs58, keys.ed25519SeedHex);
 

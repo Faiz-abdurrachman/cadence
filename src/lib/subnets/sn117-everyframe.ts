@@ -47,7 +47,8 @@ export async function runSn117EveryFrame(params: {
   const chars = trimmedScript.length;
   const approxDurationSec = Math.max(12, Math.round(trimmedScript.split(/\s+/).length / 2.5));
 
-  const apiKey = keys.everyframeApiKey || process.env.EVERYFRAME_API_KEY || "";
+  const apiKey =
+    keys.everyframeApiKey || (keys.suppressServerEnv ? "" : process.env.EVERYFRAME_API_KEY || "");
   const useGamma =
     !apiKey && hasGammaEd25519Credentials(keys.hotkeySs58, keys.ed25519SeedHex);
 

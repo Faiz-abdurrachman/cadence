@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { discoverLiveSubnets } from "@/lib/discovery";
+import { isValidJudgeToken } from "@/lib/guards";
 import { checkRateLimit, listDispatches, runDispatchPipeline } from "@/lib/orchestrator";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +30,7 @@ export async function POST(req: NextRequest) {
       id,
       result: {
         protocolVersion: "2024-11-05",
-        serverInfo: { name: "cadence-bittensor-mcp", version: "0.1.0" },
+        serverInfo: { name: "cadence-bittensor-mcp", version: "0.2.0" },
         capabilities: { tools: {} },
       },
     });
@@ -53,6 +54,7 @@ export async function POST(req: NextRequest) {
                   enum: ["tao-dtao-pulse", "eth-base-l2", "btc-macro-vol"],
                 },
                 customTopic: { type: "string" },
+                forceRefresh: { type: "boolean" },
               },
             },
           },
@@ -111,6 +113,7 @@ export async function POST(req: NextRequest) {
         req.headers.get("x-real-ip") ||
         "local";
       const judgeToken = req.headers.get("x-cadence-judge-token") ?? undefined;
+      const judgeBypass = isValidJudgeToken(judgeToken);
       const limit = checkRateLimit(ip, judgeToken);
       if (!limit.allowed) {
         return NextResponse.json(
@@ -129,6 +132,8 @@ export async function POST(req: NextRequest) {
       const dispatch = await runDispatchPipeline({
         beatId: typeof args.beatId === "string" ? args.beatId : undefined,
         customTopic: typeof args.customTopic === "string" ? args.customTopic : undefined,
+        forceRefresh: args.forceRefresh === true,
+        judgeBypass,
       });
       return NextResponse.json({
         jsonrpc: "2.0",

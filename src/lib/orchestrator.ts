@@ -1,6 +1,16 @@
 import crypto from "node:crypto";
 import { resolveBeat } from "./beats";
 import { discoverLiveSubnets } from "./discovery";
+import {
+  computeServerKeyFingerprint,
+  dailyBudgetLedger,
+  hasByokPaidCredentials,
+  isValidJudgeToken,
+  PRESET_CACHE_TTL_MS,
+  presetDispatchCache,
+  sanitizeCustomTopic,
+  stripInternalKeyFlags,
+} from "./guards";
 import { runSn19Blockmachine } from "./subnets/sn19-blockmachine";
 import { runSn22Desearch } from "./subnets/sn22-desearch";
 import { runSn91Ephemeris } from "./subnets/sn91-ephemeris";
@@ -8,6 +18,7 @@ import { runSn6Numinous } from "./subnets/sn6-numinous";
 import { runSn64SynthesisWithFailover } from "./subnets/sn64-chutes";
 import { runSn117EveryFrame } from "./subnets/sn117-everyframe";
 import type {
+  DailyBudgetStatus,
   DispatchEconomics,
   DispatchPayload,
   RuntimeKeys,
@@ -15,6 +26,8 @@ import type {
   SubnetId,
   SubnetTelemetry,
 } from "./types";
+
+export { sanitizeCustomTopic };
 
 const CENTRALIZED_LABELS: Record<SubnetId, string> = {
   19: "Alchemy / QuickNode Multi-Chain RPC",
@@ -44,6 +57,16 @@ export function getDispatch(id: string): DispatchPayload | undefined {
 
 export function listDispatches(): DispatchPayload[] {
   return Array.from(dispatchArchive.values()).reverse();
+}
+
+export function getOperationalStatus(): {
+  dailyBudget: DailyBudgetStatus;
+  cache: { ttlSeconds: number; cachedBeats: string[]; hits: number };
+} {
+  return {
+    dailyBudget: dailyBudgetLedger.status(),
+    cache: presetDispatchCache.stats(),
+  };
 }
 
 export function computeMultiSubnetBonus(distinctCount: number): number {
@@ -97,27 +120,14 @@ export function computeEconomics(subnets: SubnetTelemetry[]): DispatchEconomics 
 const rateBuckets = new Map<string, number[]>();
 const MAX_RATE_BUCKETS = 2000;
 
-function timingSafeEqualStr(a: string, b: string): boolean {
-  const bufA = Buffer.from(a);
-  const bufB = Buffer.from(b);
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
-}
-
-export function sanitizeCustomTopic(raw?: string): string | undefined {
-  if (!raw || typeof raw !== "string") return undefined;
-  const cleaned = raw.replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, 180);
-  return cleaned || undefined;
-}
-
 export function checkRateLimit(
   ip: string,
   judgeToken?: string,
-  maxPerWindow = 12,
-  windowMs = 3_600_000
+  maxPerWindow = 24,
+  windowMs = 3_600_000,
+  byokKeys?: RuntimeKeys
 ): { allowed: boolean; remaining: number } {
-  const envJudge = process.env.CADENCE_JUDGE_TOKEN;
-  if (envJudge && judgeToken && timingSafeEqualStr(judgeToken, envJudge)) {
+  if (isValidJudgeToken(judgeToken) || hasByokPaidCredentials(byokKeys)) {
     return { allowed: true, remaining: 999 };
   }
   const now = Date.now();
@@ -138,23 +148,18 @@ export async function runDispatchPipeline(params: {
   beatId?: string;
   customTopic?: string;
   keys?: RuntimeKeys;
+  forceRefresh?: boolean;
+  judgeBypass?: boolean;
   onEvent?: (ev: StreamEvent) => void;
 }): Promise<DispatchPayload> {
   const tStart = performance.now();
   const emit = params.onEvent ?? (() => {});
   const safeTopic = sanitizeCustomTopic(params.customTopic);
   const beat = resolveBeat(params.beatId, safeTopic);
-  const keys: RuntimeKeys = {
-    desearchApiKey: params.keys?.desearchApiKey || process.env.DESEARCH_API_KEY,
-    ephemerisApiKey: params.keys?.ephemerisApiKey || process.env.EPHEMERIS_API_KEY,
-    chutesApiKey: params.keys?.chutesApiKey || process.env.CHUTES_API_KEY,
-    chutesModel: params.keys?.chutesModel || process.env.CHUTES_MODEL,
-    saygmApiKey: params.keys?.saygmApiKey || process.env.SAYGM_API_KEY,
-    engyApiKey: params.keys?.engyApiKey || process.env.ENGY_API_KEY,
-    everyframeApiKey: params.keys?.everyframeApiKey || process.env.EVERYFRAME_API_KEY,
-    hotkeySs58: params.keys?.hotkeySs58 || process.env.BITTENSOR_HOTKEY_SS58,
-    ed25519SeedHex: params.keys?.ed25519SeedHex || process.env.BITTENSOR_ED25519_SEED_HEX,
-  };
+  const clientKeys = stripInternalKeyFlags(params.keys);
+  const hasByok = hasByokPaidCredentials(clientKeys);
+  const hasJudgeBypass = Boolean(params.judgeBypass);
+  const keyFingerprint = computeServerKeyFingerprint();
 
   // Step 0: Live Finney Service Discovery (cached 3m)
   const discovery = await discoverLiveSubnets(false);
@@ -163,6 +168,42 @@ export async function runDispatchPipeline(params: {
     manifests: discovery.manifests,
     finneyRegistryTotal: discovery.finneyRegistryTotal,
   });
+
+  // Fast Path: 5-minute preset cache for uncustomized preset beats (saves paid credits)
+  if (!safeTopic && !params.forceRefresh && !hasByok) {
+    const cached = presetDispatchCache.get(beat.id, keyFingerprint);
+    if (cached) {
+      for (const tel of cached.dispatch.subnets) {
+        emit({ type: "step_complete", telemetry: tel });
+      }
+      emit({ type: "dispatch_ready", dispatch: cached.dispatch });
+      return cached.dispatch;
+    }
+  }
+
+  // Daily UTC server-key budget cap guard (downgrades gracefully to keyless + open probe)
+  const budgetCheck = dailyBudgetLedger.canUseServerPaidKeys({
+    hasJudgeBypass,
+    hasByokKeys: hasByok,
+  });
+
+  const keys: RuntimeKeys = budgetCheck.allowed
+    ? {
+        desearchApiKey: clientKeys.desearchApiKey || process.env.DESEARCH_API_KEY,
+        ephemerisApiKey: clientKeys.ephemerisApiKey || process.env.EPHEMERIS_API_KEY,
+        chutesApiKey: clientKeys.chutesApiKey || process.env.CHUTES_API_KEY,
+        chutesModel: clientKeys.chutesModel || process.env.CHUTES_MODEL,
+        saygmApiKey: clientKeys.saygmApiKey || process.env.SAYGM_API_KEY,
+        engyApiKey: clientKeys.engyApiKey || process.env.ENGY_API_KEY,
+        everyframeApiKey: clientKeys.everyframeApiKey || process.env.EVERYFRAME_API_KEY,
+        hotkeySs58: clientKeys.hotkeySs58 || process.env.BITTENSOR_HOTKEY_SS58,
+        ed25519SeedHex: clientKeys.ed25519SeedHex || process.env.BITTENSOR_ED25519_SEED_HEX,
+        suppressServerEnv: false,
+      }
+    : {
+        ...clientKeys,
+        suppressServerEnv: true,
+      };
 
   // Stage 1: 4-way Parallel Intelligence Fan-Out (SN19, SN22, SN91, SN6)
   emit({ type: "step_start", netuid: 19, name: "blockmachine", stage: 1, modality: "Multi-Chain JSON-RPC" });
@@ -219,6 +260,16 @@ export async function runDispatchPipeline(params: {
     sn117Out.telemetry,
   ];
 
+  // Record actual server-side paid spend only when server credentials executed paid hops
+  if (!hasByok && !keys.suppressServerEnv) {
+    const actualServerPaidUsd = subnets
+      .filter((s) => s.mode === "LIVE_API_KEY" || s.mode === "LIVE_GAMMA_BTAUTH")
+      .reduce((sum, s) => sum + s.costUsd, 0);
+    if (actualServerPaidUsd > 0) {
+      dailyBudgetLedger.recordSpend(actualServerPaidUsd);
+    }
+  }
+
   const payload: DispatchPayload = {
     id: `cad-${crypto.randomBytes(4).toString("hex")}`,
     beatId: beat.id,
@@ -234,9 +285,18 @@ export async function runDispatchPipeline(params: {
     media: sn117Out.data,
     subnets,
     economics: computeEconomics(subnets),
+    cache: {
+      hit: false,
+      ageSeconds: 0,
+      ttlSeconds: Math.round(PRESET_CACHE_TTL_MS / 1000),
+    },
+    ...(budgetCheck.reason ? { budgetNotice: budgetCheck.reason } : {}),
   };
 
   saveDispatch(payload);
+  if (!safeTopic && !hasByok && budgetCheck.allowed) {
+    presetDispatchCache.set(beat.id, keyFingerprint, payload);
+  }
   emit({ type: "dispatch_ready", dispatch: payload });
   return payload;
 }

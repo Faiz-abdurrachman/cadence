@@ -221,7 +221,8 @@ export async function runSn91Ephemeris(
       ? Number((((spotPriceUsd - price24hAgo) / price24hAgo) * 100).toFixed(2))
       : 0;
 
-  const apiKey = keys.ephemerisApiKey || process.env.EPHEMERIS_API_KEY || "";
+  const apiKey =
+    keys.ephemerisApiKey || (keys.suppressServerEnv ? "" : process.env.EPHEMERIS_API_KEY || "");
   const useGamma =
     !apiKey && hasGammaEd25519Credentials(keys.hotkeySs58, keys.ed25519SeedHex);
 

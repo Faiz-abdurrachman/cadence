@@ -19,6 +19,7 @@ export interface RuntimeKeys {
   everyframeApiKey?: string;
   hotkeySs58?: string;
   ed25519SeedHex?: string;
+  suppressServerEnv?: boolean;
 }
 
 export interface SubnetManifestInfo {
@@ -193,6 +194,21 @@ export interface DispatchEconomics {
   }>;
 }
 
+export interface DispatchCacheInfo {
+  hit: boolean;
+  ageSeconds: number;
+  ttlSeconds: number;
+}
+
+export interface DailyBudgetStatus {
+  dateUtc: string;
+  spentUsd: number;
+  capUsd: number;
+  remainingUsd: number;
+  paidDispatches: number;
+  capReached: boolean;
+}
+
 export interface DispatchPayload {
   id: string;
   beatId: string;
@@ -208,6 +224,8 @@ export interface DispatchPayload {
   media: MediaAssetBundle;
   subnets: SubnetTelemetry[];
   economics: DispatchEconomics;
+  cache?: DispatchCacheInfo;
+  budgetNotice?: string;
 }
 
 export interface BeatPreset {
