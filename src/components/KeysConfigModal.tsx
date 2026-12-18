@@ -11,10 +11,20 @@ interface Props {
   onClose: () => void;
   keys: RuntimeKeys;
   onChangeKeys: (next: RuntimeKeys) => void;
+  judgeToken: string;
+  onChangeJudgeToken: (next: string) => void;
   manifests: SubnetManifestInfo[];
 }
 
-export function KeysConfigModal({ open, onClose, keys, onChangeKeys, manifests }: Props) {
+export function KeysConfigModal({
+  open,
+  onClose,
+  keys,
+  onChangeKeys,
+  judgeToken,
+  onChangeJudgeToken,
+  manifests,
+}: Props) {
   const update = (k: keyof RuntimeKeys, v: string) => {
     onChangeKeys({ ...keys, [k]: v });
   };
@@ -134,6 +144,23 @@ export function KeysConfigModal({ open, onClose, keys, onChangeKeys, manifests }
                     </label>
                   ))}
                 </div>
+              </div>
+
+              {/* Option C: Judge Bypass Token */}
+              <div className="liquid-subcard p-4 space-y-2">
+                <div className="text-[13px] font-semibold text-[#121521]">
+                  Option C · Hackathon Judge Bypass Token (Optional)
+                </div>
+                <p className="text-[12px] text-[#4F566B]">
+                  Sent only in the <code className="font-mono-num text-[#121521]">x-cadence-judge-token</code> header to bypass IP rate limits and daily demo spend caps during evaluation.
+                </p>
+                <input
+                  type="password"
+                  value={judgeToken}
+                  onChange={(e) => onChangeJudgeToken(e.target.value)}
+                  placeholder="Optional judge access token..."
+                  className="mt-1 w-full px-3.5 py-2.5 rounded-2xl bg-white/80 border border-white/90 font-mono-num text-[12px] focus:outline-none focus:border-[#635BFF] shadow-xs"
+                />
               </div>
 
               {/* Live Discovery Mini Badges */}

@@ -61,12 +61,15 @@ export function CadenceStudio() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [keysOpen, setKeysOpen] = useState<boolean>(false);
   const [keys, setKeys] = useState<RuntimeKeys>({});
+  const [judgeToken, setJudgeToken] = useState<string>("");
+  const [visualLoadError, setVisualLoadError] = useState<boolean>(false);
   const bootedRef = useRef(false);
 
   const runLiveDispatch = useCallback(
-    async (beatId: string, topicOverride?: string) => {
+    async (beatId: string, topicOverride?: string, forceRefresh = false) => {
       setIsStreaming(true);
       setErrorMsg(null);
+      setVisualLoadError(false);
       setStepStates({
         19: "idle",
         22: "idle",
@@ -78,12 +81,17 @@ export function CadenceStudio() {
       setTelemetryByNetuid({});
 
       try {
+        const headers: Record<string, string> = { "Content-Type": "application/json" };
+        if (judgeToken.trim()) {
+          headers["x-cadence-judge-token"] = judgeToken.trim();
+        }
         const res = await fetch("/api/dispatch/stream", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify({
             beatId,
             customTopic: topicOverride?.trim() || undefined,
+            forceRefresh,
             keys,
           }),
         });
@@ -123,6 +131,7 @@ export function CadenceStudio() {
                 setTelemetryByNetuid((prev) => ({ ...prev, [t.netuid]: t }));
               } else if (ev.type === "dispatch_ready") {
                 setDispatch(ev.dispatch);
+                setVisualLoadError(false);
                 if (ev.dispatch.catalysts.length === 0) {
                   setSignalTab("forecasters");
                 } else {
@@ -142,16 +151,18 @@ export function CadenceStudio() {
         setIsStreaming(false);
       }
     },
-    [keys]
+    [keys, judgeToken]
   );
 
   useEffect(() => {
     if (bootedRef.current) return;
     bootedRef.current = true;
-    runLiveDispatch(BEAT_PRESETS[0].id);
+    runLiveDispatch(BEAT_PRESETS[0].id, undefined, false);
   }, [runLiveDispatch]);
 
-  const activeKeysCount = Object.values(keys).filter((v) => Boolean(v && v.trim())).length;
+  const activeKeysCount =
+    Object.values(keys).filter((v) => typeof v === "string" && Boolean(v.trim())).length +
+    (judgeToken.trim() ? 1 : 0);
 
   const fmtUsd = (val: number) =>
     val >= 1000
@@ -263,7 +274,7 @@ export function CadenceStudio() {
 
             <motion.button
               type="button"
-              onClick={() => runLiveDispatch(selectedBeatId, customTopic)}
+              onClick={() => runLiveDispatch(selectedBeatId, customTopic, true)}
               disabled={isStreaming}
               {...jellyButtonProps}
               className="jelly-btn-primary inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full disabled:opacity-65 text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
@@ -472,24 +483,93 @@ export function CadenceStudio() {
                   <span className="jelly-badge-indigo text-[12px] font-semibold px-3 py-1 rounded-full">
                     {dispatch.editorial.convictionLabel}
                   </span>
+                  <span
+                    className={`text-[11.5px] font-semibold px-2.5 py-1 rounded-full ${
+                      dispatch.economics.liveVerifiedCount >= 5
+                        ? "jelly-badge-mint"
+                        : "jelly-btn-glass text-[#4F566B]"
+                    }`}
+                  >
+                    {dispatch.economics.liveVerifiedCount}/{dispatch.economics.distinctSubnetsCount} Live Mainnet
+                  </span>
                   <span className="text-[12px] text-[#7C849B]">
                     Updated {new Date(dispatch.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} ·{" "}
                     {(dispatch.totalLatencyMs / 1000).toFixed(1)}s across 6 subnets
                   </span>
+                  {dispatch.cache?.hit && (
+                    <button
+                      type="button"
+                      onClick={() => runLiveDispatch(selectedBeatId, customTopic, true)}
+                      disabled={isStreaming}
+                      className="jelly-btn-glass text-[11px] font-semibold text-[#4F566B] hover:text-[#635BFF] px-2.5 py-0.5 rounded-full cursor-pointer transition-colors"
+                      title="Served from 5-minute preset cache to protect API credits. Click to run fresh."
+                    >
+                      Cached ({dispatch.cache.ageSeconds}s) · Refresh
+                    </button>
+                  )}
                 </div>
                 <span className="jelly-badge-mint text-[12px] font-semibold px-3 py-1 rounded-full">
                   ${dispatch.economics.totalBittensorUsd.toFixed(3)} / dispatch ({dispatch.economics.savingsPct}% saved)
                 </span>
               </div>
 
-              <div className="relative z-10">
-                <h1 className="text-[26px] sm:text-[32px] font-semibold tracking-[-0.025em] leading-[1.18] text-[#121521]">
-                  {dispatch.editorial.headline}
-                </h1>
-                <p className="text-[15px] text-[#4F566B] mt-2.5 max-w-3xl leading-relaxed">
-                  {dispatch.editorial.deck}
-                </p>
-              </div>
+              {dispatch.budgetNotice && (
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-[#FEF3C7]/75 border border-[#FCD34D]/60 text-[12.5px] text-[#92400E]">
+                  <span>{dispatch.budgetNotice}</span>
+                  <button
+                    type="button"
+                    onClick={() => setKeysOpen(true)}
+                    className="font-semibold underline underline-offset-2 cursor-pointer shrink-0"
+                  >
+                    Add Keys / Judge Token
+                  </button>
+                </div>
+              )}
+
+              {(() => {
+                const safeVisualUrl =
+                  dispatch.media.visualUrl && /^https?:\/\//i.test(dispatch.media.visualUrl) && !visualLoadError
+                    ? dispatch.media.visualUrl
+                    : null;
+
+                if (safeVisualUrl) {
+                  return (
+                    <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                      <div className="lg:col-span-7">
+                        <h1 className="text-[26px] sm:text-[32px] font-semibold tracking-[-0.025em] leading-[1.18] text-[#121521]">
+                          {dispatch.editorial.headline}
+                        </h1>
+                        <p className="text-[15px] text-[#4F566B] mt-2.5 leading-relaxed">
+                          {dispatch.editorial.deck}
+                        </p>
+                      </div>
+                      <figure className="lg:col-span-5 relative overflow-hidden rounded-[22px] border border-white/85 shadow-[0_18px_40px_-16px_rgba(32,42,88,0.22)] bg-white/50 aspect-[16/9]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={safeVisualUrl}
+                          alt={`Editorial visual generated by SN117 EveryFrame for ${dispatch.topic}`}
+                          onError={() => setVisualLoadError(true)}
+                          className="w-full h-full object-cover"
+                        />
+                        <figcaption className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#121521]/72 backdrop-blur-md text-[10.5px] font-semibold text-white tracking-wide">
+                          SN117 · flux-3-max
+                        </figcaption>
+                      </figure>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="relative z-10">
+                    <h1 className="text-[26px] sm:text-[32px] font-semibold tracking-[-0.025em] leading-[1.18] text-[#121521]">
+                      {dispatch.editorial.headline}
+                    </h1>
+                    <p className="text-[15px] text-[#4F566B] mt-2.5 max-w-3xl leading-relaxed">
+                      {dispatch.editorial.deck}
+                    </p>
+                  </div>
+                );
+              })()}
 
               {/* 3 Squishy Liquid Jelly Stat Cushions */}
               <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
@@ -749,6 +829,8 @@ export function CadenceStudio() {
         onClose={() => setKeysOpen(false)}
         keys={keys}
         onChangeKeys={setKeys}
+        judgeToken={judgeToken}
+        onChangeJudgeToken={setJudgeToken}
         manifests={manifests}
       />
     </div>
