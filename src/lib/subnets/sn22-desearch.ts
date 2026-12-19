@@ -141,9 +141,11 @@ export async function runSn22Desearch(
             title?: string;
             url?: string;
             link?: string;
+            highlights?: string[];
             snippet?: string;
             passage?: string;
             description?: string;
+            text?: string;
             published_date?: string;
           }>;
           summary?: { text?: string } | string | null;
@@ -156,11 +158,17 @@ export async function runSn22Desearch(
           try {
             host = new URL(url).hostname.replace(/^www\./, "");
           } catch {}
+          const highlightText =
+            Array.isArray(r.highlights) && r.highlights.length > 0
+              ? r.highlights.filter(Boolean).join(" ")
+              : "";
+          const rawSnippet =
+            highlightText || r.passage || r.snippet || r.description || r.text || "";
           return {
             title: String(r.title ?? host),
             source: host,
             url,
-            snippet: String(r.passage ?? r.snippet ?? r.description ?? "").slice(0, 260),
+            snippet: String(rawSnippet).replace(/\s+/g, " ").trim().slice(0, 260),
             publishedAt: r.published_date,
             channel: host.includes("x.com") || host.includes("twitter.com") ? "x" : "web",
           };
