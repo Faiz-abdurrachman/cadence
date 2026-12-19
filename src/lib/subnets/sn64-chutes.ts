@@ -163,6 +163,19 @@ export async function runSn64SynthesisWithFailover(params: {
       docUrl: SN28_DOC,
       url: "https://api.saygm.com/v1/chat/completions",
       rawPath: "/v1/chat/completions",
+      model: "gemma-4-31b-turbo-tee",
+      apiKey: saygmKey,
+      useGamma: !saygmKey && gammaReady,
+      inputPerM: 0.11742,
+      outputPerM: 0.36205,
+    });
+    candidates.push({
+      netuid: 28,
+      name: "SayGM",
+      hotkey: SN28_HOTKEY,
+      docUrl: SN28_DOC,
+      url: "https://api.saygm.com/v1/chat/completions",
+      rawPath: "/v1/chat/completions",
       model: "deepseek-v4.1-flash-1214-tee",
       apiKey: saygmKey,
       useGamma: !saygmKey && gammaReady,
@@ -227,7 +240,7 @@ export async function runSn64SynthesisWithFailover(params: {
     const bodyStr = JSON.stringify({
       model: p.model,
       temperature: 0.2,
-      max_tokens: 720,
+      max_tokens: 1400,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: contextBrief },
@@ -256,7 +269,7 @@ export async function runSn64SynthesisWithFailover(params: {
     }
 
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 18000);
+    const timer = setTimeout(() => ctrl.abort(), 22000);
     try {
       const res = await fetch(p.url, {
         method: "POST",
@@ -280,8 +293,9 @@ export async function runSn64SynthesisWithFailover(params: {
           .trim();
         const startIdx = stripped.indexOf("{");
         const endIdx = stripped.lastIndexOf("}");
-        const jsonCandidate =
-          startIdx !== -1 && endIdx > startIdx ? stripped.slice(startIdx, endIdx + 1) : stripped;
+        const jsonCandidate = (
+          startIdx !== -1 && endIdx > startIdx ? stripped.slice(startIdx, endIdx + 1) : stripped
+        ).replace(/,\s*([}\]])/g, "$1");
         const parsed = JSON.parse(jsonCandidate) as {
           headline?: string;
           subheadline?: string;
