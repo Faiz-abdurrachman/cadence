@@ -17,6 +17,7 @@ export async function GET(req: NextRequest) {
     gammaHotkey,
     sn19: true, // Free unsigned
     sn6: true, // Free keyless
+    sn51: true, // Free keyless GPU fleet & spot pricing
     sn22: Boolean(process.env.DESEARCH_API_KEY) || gammaHotkey,
     sn91: Boolean(process.env.EPHEMERIS_API_KEY) || gammaHotkey,
     sn64:
@@ -34,6 +35,7 @@ export async function GET(req: NextRequest) {
     serverKeysConfigured.sn22,
     serverKeysConfigured.sn91,
     serverKeysConfigured.sn6,
+    serverKeysConfigured.sn51,
     serverKeysConfigured.sn64,
     serverKeysConfigured.sn117,
   ].filter(Boolean).length;

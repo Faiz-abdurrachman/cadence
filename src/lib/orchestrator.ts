@@ -15,6 +15,7 @@ import { runSn19Blockmachine } from "./subnets/sn19-blockmachine";
 import { runSn22Desearch } from "./subnets/sn22-desearch";
 import { runSn91Ephemeris } from "./subnets/sn91-ephemeris";
 import { runSn6Numinous } from "./subnets/sn6-numinous";
+import { runSn51Lium } from "./subnets/sn51-lium";
 import { runSn64SynthesisWithFailover } from "./subnets/sn64-chutes";
 import { runSn117EveryFrame } from "./subnets/sn117-everyframe";
 import type {
@@ -34,6 +35,7 @@ const CENTRALIZED_LABELS: Record<SubnetId, string> = {
   22: "Perplexity Search + X API Pro",
   91: "Institutional Time-Series Forecast API",
   6: "Proprietary Geopolitical Forecast Feed",
+  51: "GPU Cloud Spot Index (AWS / Lambda)",
   64: "Anthropic Claude Sonnet 4.6",
   28: "Anthropic Claude Sonnet 4.6",
   53: "OpenAI GPT-4.1",
@@ -205,13 +207,14 @@ export async function runDispatchPipeline(params: {
         suppressServerEnv: true,
       };
 
-  // Stage 1: 4-way Parallel Intelligence Fan-Out (SN19, SN22, SN91, SN6)
+  // Stage 1: 5-way Parallel Intelligence Fan-Out (SN19, SN22, SN91, SN6, SN51)
   emit({ type: "step_start", netuid: 19, name: "blockmachine", stage: 1, modality: "Multi-Chain JSON-RPC" });
   emit({ type: "step_start", netuid: 22, name: "Desearch", stage: 1, modality: "Real-Time Web & X Search" });
   emit({ type: "step_start", netuid: 91, name: "Ephemeris", stage: 1, modality: "Time-Series Foundation Models" });
   emit({ type: "step_start", netuid: 6, name: "Numinous", stage: 1, modality: "DKG Forecaster Consensus" });
+  emit({ type: "step_start", netuid: 51, name: "Lium", stage: 1, modality: "Decentralized GPU Compute Index" });
 
-  const [sn19Out, sn22Out, sn91Out, sn6Out] = await Promise.all([
+  const [sn19Out, sn22Out, sn91Out, sn6Out, sn51Out] = await Promise.all([
     runSn19Blockmachine().then((r) => {
       emit({ type: "step_complete", telemetry: r.telemetry });
       return r;
@@ -228,6 +231,10 @@ export async function runDispatchPipeline(params: {
       emit({ type: "step_complete", telemetry: r.telemetry });
       return r;
     }),
+    runSn51Lium().then((r) => {
+      emit({ type: "step_complete", telemetry: r.telemetry });
+      return r;
+    }),
   ]);
 
   // Stage 2: Hardware-TEE Synthesis (SN64 Chutes + SN28/SN53 failover)
@@ -238,6 +245,7 @@ export async function runDispatchPipeline(params: {
     catalysts: sn22Out.data,
     forecast: sn91Out.data,
     consensus: sn6Out.data,
+    computeMarket: sn51Out.data,
     keys,
   });
   emit({ type: "step_complete", telemetry: sn64Out.telemetry });
@@ -256,6 +264,7 @@ export async function runDispatchPipeline(params: {
     sn22Out.telemetry,
     sn91Out.telemetry,
     sn6Out.telemetry,
+    sn51Out.telemetry,
     sn64Out.telemetry,
     sn117Out.telemetry,
   ];
@@ -281,6 +290,7 @@ export async function runDispatchPipeline(params: {
     catalysts: sn22Out.data,
     forecast: sn91Out.data,
     forecasterConsensus: sn6Out.data,
+    computeMarket: sn51Out.data,
     editorial: sn64Out.data,
     media: sn117Out.data,
     subnets,

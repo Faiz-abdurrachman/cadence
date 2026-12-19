@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
           {
             name: "generate_dispatch",
             description:
-              "Orchestrate 6 distinct live Bittensor mainnet subnets (SN19, SN22, SN91, SN6, SN64/28/53, SN117) to produce a verifiable quantitative intelligence dispatch with P10/P50/P90 forecasts, citations, audio script, and provenance receipt.",
+              "Orchestrate 7 distinct live Bittensor mainnet subnets (SN19, SN22, SN91, SN6, SN51, SN64/28/53, SN117) to produce a verifiable quantitative intelligence dispatch with P10/P50/P90 forecasts, decentralized GPU compute telemetry, citations, audio script, and provenance receipt.",
             inputSchema: {
               type: "object",
               properties: {
@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
           {
             name: "get_subnet_registry",
             description:
-              "Query live Finney mainnet service discovery status, publisher hotkeys, and latencies for all 6 CADENCE subnets.",
+              "Query live Finney mainnet service discovery status, publisher hotkeys, and latencies for all 7 CADENCE subnets.",
             inputSchema: { type: "object", properties: {} },
           },
           {

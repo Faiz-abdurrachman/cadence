@@ -1,6 +1,7 @@
 import { hasGammaEd25519Credentials, signBtAuthEd25519 } from "../btauth";
 import type {
   CatalystItem,
+  ComputeMarketSnapshot,
   EditorialBroadcast,
   ForecasterConsensus,
   OnChainIntelligence,
@@ -37,9 +38,10 @@ function buildDeterministicEditorial(params: {
   catalysts: CatalystItem[];
   forecast: QuantileForecast;
   consensus: ForecasterConsensus;
+  computeMarket?: ComputeMarketSnapshot;
   modelLabel: string;
 }): EditorialBroadcast {
-  const { topic, onChain, catalysts, forecast, consensus, modelLabel } = params;
+  const { topic, onChain, catalysts, forecast, consensus, computeMarket, modelLabel } = params;
   const dir = forecast.change24hPct >= 0 ? "higher" : "lower";
   const sign = forecast.change24hPct >= 0 ? "+" : "";
   const convictionLabel: EditorialBroadcast["convictionLabel"] =
@@ -53,29 +55,37 @@ function buildDeterministicEditorial(params: {
 
   const topLead = catalysts[0]?.title ?? "Active subnet infrastructure & on-chain liquidity rotation";
   const topCall = consensus.recentCalls[0];
+  const topGpu = computeMarket?.topGpus[0];
   const fmtUsd = (n: number) =>
     n >= 1000
       ? `$${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`
       : `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+  const computeClause =
+    computeMarket?.live && computeMarket.listedGpus > 0
+      ? ` Meanwhile on Bittensor Subnet 51, Lium tracks ${computeMarket.listedGpus.toLocaleString("en-US")} decentralized GPUs at ${computeMarket.utilizationPct}% utilization${topGpu ? ` with ${topGpu.name} clearing from $${topGpu.minPriceHr.toFixed(2)} per hour` : ""}.`
+      : "";
+
   const seg1 = `${forecast.assetName} trades at ${fmtUsd(forecast.spotPriceUsd)} (${sign}${forecast.change24hPct}% over 24 hours) while Bittensor Finney advances through block ${onChain.finneyBlock?.toLocaleString("en-US") ?? "live"} and Ethereum clears block ${onChain.ethBlock?.toLocaleString("en-US") ?? "live"} at ${onChain.ethGasGwei ?? "low"} gwei.`;
   const seg2 = `Across the 12-hour probabilistic horizon, the quantile envelope centers on ${fmtUsd(forecast.medianTargetUsd)}, bounded by a P10 floor at ${fmtUsd(forecast.p10FloorUsd)} and a P90 ceiling at ${fmtUsd(forecast.p90CeilingUsd)}, giving a ${forecast.upsideProbabilityPct}% upside tilt.`;
-  const seg3 = topCall
-    ? `On Bittensor Subnet 6, Numinous DKG miners led by UID ${consensus.topMiners[0]?.uid ?? "top"} flag ${topCall.entity} ${topCall.relation.toLowerCase()} ${topCall.tail || "macro catalysts"}, while live market headlines track "${topLead.slice(0, 90)}".`
-    : `Live market wire signals focus on "${topLead.slice(0, 95)}", confirming steady participation across Base block ${onChain.baseBlock?.toLocaleString("en-US") ?? "live"} and Finney validators.`;
+  const seg3 =
+    (topCall
+      ? `On Bittensor Subnet 6, Numinous DKG miners led by UID ${consensus.topMiners[0]?.uid ?? "top"} flag ${topCall.entity} ${topCall.relation.toLowerCase()} ${topCall.tail || "macro catalysts"}, while live market headlines track "${topLead.slice(0, 90)}".`
+      : `Live market wire signals focus on "${topLead.slice(0, 95)}", confirming steady participation across Base block ${onChain.baseBlock?.toLocaleString("en-US") ?? "live"} and Finney validators.`) +
+    computeClause;
   const seg4 = `Desk stance stands ${convictionLabel.toLowerCase()}: watch the ${fmtUsd(forecast.p10FloorUsd)} downside rail against ${fmtUsd(forecast.p90CeilingUsd)} breakout velocity as Bittensor multi-subnet telemetry updates every block.`;
 
   const scriptSegments = [
     { id: "seg-1", cue: "00:00 · ON-CHAIN TELEMETRY", text: seg1, approxSeconds: 10 },
     { id: "seg-2", cue: "00:10 · QUANTILE ENVELOPE", text: seg2, approxSeconds: 11 },
-    { id: "seg-3", cue: "00:21 · CATALYSTS & DKG", text: seg3, approxSeconds: 11 },
-    { id: "seg-4", cue: "00:32 · DESK STANCE", text: seg4, approxSeconds: 9 },
+    { id: "seg-3", cue: "00:21 · CATALYSTS, DKG & COMPUTE", text: seg3, approxSeconds: 13 },
+    { id: "seg-4", cue: "00:34 · DESK STANCE", text: seg4, approxSeconds: 9 },
   ];
 
   return {
     headline: `${forecast.assetSymbol} ${forecast.change24hPct >= 0 ? "Bids Firm" : "Tests Support"} Near ${fmtUsd(forecast.spotPriceUsd)} as 12H Cone Signals ${forecast.upsideProbabilityPct}% Upside`,
-    subheadline: `${topic} · Synthesized from live Finney, Ethereum & Base state`,
-    deck: `Spot ${forecast.assetSymbol} is ${dir} by ${sign}${forecast.change24hPct}% while Finney block #${onChain.finneyBlock?.toLocaleString("en-US") ?? "live"} and ETH gas (${onChain.ethGasGwei ?? "—"} gwei) anchor real-time network conviction.`,
+    subheadline: `${topic} · Synthesized from live Finney, Ethereum, Base & SN51 GPU telemetry`,
+    deck: `Spot ${forecast.assetSymbol} is ${dir} by ${sign}${forecast.change24hPct}% while Finney block #${onChain.finneyBlock?.toLocaleString("en-US") ?? "live"}, ETH gas (${onChain.ethGasGwei ?? "—"} gwei)${computeMarket?.live ? `, and SN51 GPU utilization (${computeMarket.utilizationPct}%)` : ""} anchor real-time network conviction.`,
     convictionLabel,
     keyTakeaways: [
       {
@@ -112,6 +122,7 @@ export async function runSn64SynthesisWithFailover(params: {
   catalysts: CatalystItem[];
   forecast: QuantileForecast;
   consensus: ForecasterConsensus;
+  computeMarket?: ComputeMarketSnapshot;
   keys: RuntimeKeys;
 }): Promise<{
   data: EditorialBroadcast;
@@ -192,6 +203,13 @@ export async function runSn64SynthesisWithFailover(params: {
       ethGasGwei: params.onChain.ethGasGwei,
       baseBlock: params.onChain.baseBlock,
     },
+    computeSn51Lium: params.computeMarket?.live
+      ? {
+          listedGpus: params.computeMarket.listedGpus,
+          utilizationPct: params.computeMarket.utilizationPct,
+          topGpu: params.computeMarket.topGpus[0] ?? null,
+        }
+      : null,
     topCatalysts: params.catalysts.slice(0, 4).map((c) => ({ title: c.title, source: c.source })),
     numinousLeader: params.consensus.topMiners[0] ?? null,
     numinousCall: params.consensus.recentCalls[0] ?? null,

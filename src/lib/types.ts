@@ -1,4 +1,4 @@
-export type SubnetId = 19 | 22 | 91 | 6 | 64 | 117 | 28 | 53;
+export type SubnetId = 19 | 22 | 91 | 6 | 51 | 64 | 117 | 28 | 53;
 
 export type ExecutionMode =
   | "LIVE_KEYLESS"
@@ -209,6 +209,29 @@ export interface DailyBudgetStatus {
   capReached: boolean;
 }
 
+export interface ComputeGpuQuote {
+  model: string;
+  name: string;
+  architecture: string;
+  vramGb: number;
+  availableGpus: number;
+  availableNodes: number;
+  minPriceHr: number;
+  referencePriceHr: number;
+  browseUrl: string;
+}
+
+export interface ComputeMarketSnapshot {
+  listedGpus: number;
+  rentedGpus: number;
+  availableGpus: number;
+  availableNodes: number;
+  utilizationPct: number;
+  topGpus: ComputeGpuQuote[];
+  capturedAt: string;
+  live: boolean;
+}
+
 export interface DispatchPayload {
   id: string;
   beatId: string;
@@ -220,6 +243,7 @@ export interface DispatchPayload {
   catalysts: CatalystItem[];
   forecast: QuantileForecast;
   forecasterConsensus: ForecasterConsensus;
+  computeMarket?: ComputeMarketSnapshot;
   editorial: EditorialBroadcast;
   media: MediaAssetBundle;
   subnets: SubnetTelemetry[];
