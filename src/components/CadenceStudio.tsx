@@ -420,7 +420,11 @@ export function CadenceStudio() {
                   className="jelly-btn-glass inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#2E3446] whitespace-nowrap cursor-pointer"
                 >
                   <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotClass}`} />
-                  <span>{item.label}</span>
+                  <span>
+                    {item.netuid === 64 && t && t.netuid !== 64
+                      ? `SN${t.netuid} ${t.name}`
+                      : item.label}
+                  </span>
                   {t && (
                     <span className="font-mono-num text-[10px] text-[#7C849B]">
                       {t.latencyMs}ms

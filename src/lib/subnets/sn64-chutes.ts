@@ -163,11 +163,11 @@ export async function runSn64SynthesisWithFailover(params: {
       docUrl: SN28_DOC,
       url: "https://api.saygm.com/v1/chat/completions",
       rawPath: "/v1/chat/completions",
-      model: "claude-fable-5",
+      model: "deepseek-v4.1-flash-1214-tee",
       apiKey: saygmKey,
       useGamma: !saygmKey && gammaReady,
-      inputPerM: 0.5,
-      outputPerM: 1.5,
+      inputPerM: 0.35,
+      outputPerM: 1.4,
     });
   }
   if (engyKey || gammaReady) {
@@ -227,7 +227,7 @@ export async function runSn64SynthesisWithFailover(params: {
     const bodyStr = JSON.stringify({
       model: p.model,
       temperature: 0.2,
-      max_tokens: 550,
+      max_tokens: 720,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: contextBrief },
@@ -256,7 +256,7 @@ export async function runSn64SynthesisWithFailover(params: {
     }
 
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 14000);
+    const timer = setTimeout(() => ctrl.abort(), 18000);
     try {
       const res = await fetch(p.url, {
         method: "POST",
@@ -273,8 +273,16 @@ export async function runSn64SynthesisWithFailover(params: {
           usage?: { prompt_tokens?: number; completion_tokens?: number };
         };
         const rawText = json.choices?.[0]?.message?.content ?? "";
-        const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-        const parsed = JSON.parse(cleaned) as {
+        const stripped = rawText
+          .replace(/<think>[\s\S]*?<\/think>/gi, "")
+          .replace(/^```(?:json)?\s*/i, "")
+          .replace(/\s*```$/i, "")
+          .trim();
+        const startIdx = stripped.indexOf("{");
+        const endIdx = stripped.lastIndexOf("}");
+        const jsonCandidate =
+          startIdx !== -1 && endIdx > startIdx ? stripped.slice(startIdx, endIdx + 1) : stripped;
+        const parsed = JSON.parse(jsonCandidate) as {
           headline?: string;
           subheadline?: string;
           deck?: string;
