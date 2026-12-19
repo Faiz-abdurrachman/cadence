@@ -389,9 +389,9 @@ export function CadenceStudio() {
         </div>
 
         {/* Liquid Glass 7-Subnet Pulse Pill Strip */}
-        <div className="liquid-glass rounded-[22px] flex flex-wrap items-center justify-between gap-2.5 px-4 py-2.5">
-          <div className="relative z-10 flex flex-wrap items-center gap-1.5">
-            <span className="text-[11.5px] font-semibold text-[#4F566B] mr-1 whitespace-nowrap">
+        <div className="liquid-glass rounded-[22px] flex flex-wrap xl:flex-nowrap items-center justify-between gap-2 px-3.5 py-2">
+          <div className="relative z-10 flex flex-wrap xl:flex-nowrap items-center gap-1 min-w-0">
+            <span className="text-[11px] font-semibold text-[#4F566B] mr-0.5 whitespace-nowrap shrink-0">
               Subnets:
             </span>
             {PIPELINE_NETUIDS.map((item) => {
@@ -417,7 +417,7 @@ export function CadenceStudio() {
                     setActiveTab("subnets");
                   }}
                   {...jellyPillProps}
-                  className="jelly-btn-glass inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#2E3446] whitespace-nowrap cursor-pointer"
+                  className="jelly-btn-glass inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10.5px] font-semibold text-[#2E3446] whitespace-nowrap cursor-pointer shrink-0"
                 >
                   <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotClass}`} />
                   <span>
@@ -426,7 +426,7 @@ export function CadenceStudio() {
                       : item.label}
                   </span>
                   {t && (
-                    <span className="font-mono-num text-[10px] text-[#7C849B]">
+                    <span className="font-mono-num text-[9.5px] text-[#7C849B]">
                       {t.latencyMs}ms
                     </span>
                   )}
@@ -439,7 +439,7 @@ export function CadenceStudio() {
             type="button"
             onClick={() => setActiveTab("receipts")}
             {...jellyPillProps}
-            className="relative z-10 text-[12px] font-semibold text-[#635BFF] hover:text-[#4D44DF] whitespace-nowrap cursor-pointer shrink-0"
+            className="relative z-10 text-[11.5px] font-semibold text-[#635BFF] hover:text-[#4D44DF] whitespace-nowrap cursor-pointer shrink-0"
           >
             {dispatch
               ? `$${dispatch.economics.totalBittensorUsd.toFixed(3)} · ${dispatch.economics.savingsPct}% cheaper →`

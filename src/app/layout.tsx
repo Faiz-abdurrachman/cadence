@@ -17,7 +17,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "CADENCE — Multi-Subnet Intelligence Studio on Bittensor",
   description:
-    "Clean quantitative market and on-chain intelligence dispatches orchestrated live across 6 distinct Bittensor mainnet subnets.",
+    "Clean quantitative market and on-chain intelligence dispatches orchestrated live across 7 distinct Bittensor mainnet subnets.",
 };
 
 export default function RootLayout({
