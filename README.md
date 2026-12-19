@@ -2,7 +2,7 @@
 
 **2026 Bittensor Global Hackathon · Track 3: Build with Bittensor Subnets**  
 **Live Production Studio**: [https://cadence.faizzz.web.id](https://cadence.faizzz.web.id) *(Vercel mirror: [cadence-gold-delta.vercel.app](https://cadence-gold-delta.vercel.app))*  
-**Demo Video**: [https://youtu.be/A9oCFhvXVlM](https://youtu.be/A9oCFhvXVlM)
+**Demo Video (Final v2 · 5/7 Live Mainnet)**: [https://youtu.be/Mzr9V8J2qlk](https://youtu.be/Mzr9V8J2qlk)
 
 CADENCE turns any crypto asset, Bittensor dTAO subnet, or macro topic into a verifiable, studio-narrated quantitative intelligence dispatch by orchestrating **7 distinct live Bittensor mainnet subnets** (**5/7 executing live on Finney mainnet out-of-the-box**, unlocking the full **+10 multi-subnet bonus / 110 max score**).
 

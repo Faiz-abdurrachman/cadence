@@ -10,7 +10,7 @@
 - **Project Name**: CADENCE
 - **Selected Track**: Track 3 — Build with Bittensor Subnets
 - **Live Working Prototype**: [https://cadence.faizzz.web.id](https://cadence.faizzz.web.id) *(Vercel mirror: [cadence-gold-delta.vercel.app](https://cadence-gold-delta.vercel.app))*
-- **Demo Video (1080p Walkthrough)**: [https://youtu.be/A9oCFhvXVlM](https://youtu.be/A9oCFhvXVlM)
+- **Demo Video (Final v2 · 1080p Walkthrough)**: [https://youtu.be/Mzr9V8J2qlk](https://youtu.be/Mzr9V8J2qlk)
 - **Open-Source Repository**: [https://github.com/Faiz-abdurrachman/cadence](https://github.com/Faiz-abdurrachman/cadence)
 - **Distinct Bittensor Mainnet Subnets**: **7** (`SN19`, `SN22`, `SN91`, `SN6`, **`SN51 Lium`**, `SN64` with active hardware-TEE failover to **`SN28 SayGM`** / `SN53`, and `SN117`) — **5/7 executing live on Finney mainnet out-of-the-box**, locking the full **+10 multi-subnet bonus (110/100 max ceiling)**
 
