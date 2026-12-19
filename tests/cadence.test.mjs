@@ -63,15 +63,16 @@ test("Track 3 multi-subnet bonus follows exact HackQuest diminishing returns sch
   assert.equal(bonus(6), 10);
 });
 
-// 4. Live Finney Mainnet Smoke Check (SN19 blockmachine + SN6 Numinous keyless)
-test("Live Finney SN19 blockmachine & SN6 Numinous endpoints respond HTTP 200", async () => {
-  const [rpcRes, numRes] = await Promise.all([
+// 4. Live Finney Mainnet Smoke Check (SN19 blockmachine + SN6 Numinous + SN51 Lium keyless)
+test("Live Finney keyless subnets (SN19, SN6, SN51 Lium) respond HTTP 200", async () => {
+  const [rpcRes, numRes, liumRes] = await Promise.all([
     fetch("https://rpc.blockmachine.io", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "chain_getHeader", params: [] }),
     }),
     fetch("https://api.numinouslabs.io/api/health"),
+    fetch("https://lium.io/pricing.json"),
   ]);
 
   assert.equal(rpcRes.status, 200);
@@ -81,6 +82,10 @@ test("Live Finney SN19 blockmachine & SN6 Numinous endpoints respond HTTP 200", 
   assert.equal(numRes.status, 200);
   const numJson = await numRes.json();
   assert.equal(numJson.status, "ok");
+
+  assert.equal(liumRes.status, 200);
+  const liumJson = await liumRes.json();
+  assert.ok(liumJson?.fleet?.listed_gpus > 0, "SN51 Lium must return live GPU fleet count");
 });
 
 // 5. 5-Minute Preset Dispatch Cache (hit, TTL expiry, key-fingerprint invalidation)

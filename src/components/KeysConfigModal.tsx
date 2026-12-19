@@ -82,8 +82,9 @@ export function KeysConfigModal({
 
             <div className="relative z-10 p-6 space-y-6">
               <p className="text-[13px] text-[#4F566B] leading-relaxed">
-                <strong className="text-[#121521]">SN19 blockmachine</strong> and{" "}
-                <strong className="text-[#121521]">SN6 Numinous</strong> run live with zero keys.
+                <strong className="text-[#121521]">SN19 blockmachine</strong>,{" "}
+                <strong className="text-[#121521]">SN6 Numinous</strong>, and{" "}
+                <strong className="text-[#121521]">SN51 Lium</strong> run 100% live with zero keys.
                 Add a Bittensor v11 Gamma Ed25519 hotkey (one key signs across all Gamma subnets) or paste
                 individual pay-as-you-go subnet keys below.
               </p>

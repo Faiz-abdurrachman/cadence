@@ -35,13 +35,14 @@ import { ProvenanceDrawer } from "./ProvenanceDrawer";
 import { KeysConfigModal } from "./KeysConfigModal";
 
 type ActiveTab = "briefing" | "subnets" | "receipts";
-type SignalSubTab = "catalysts" | "forecasters" | "onchain";
+type SignalSubTab = "catalysts" | "forecasters" | "compute" | "onchain";
 
 const PIPELINE_NETUIDS: Array<{ netuid: SubnetId; label: string }> = [
   { netuid: 19, label: "SN19 RPC" },
   { netuid: 22, label: "SN22 Search" },
   { netuid: 91, label: "SN91 Forecast" },
   { netuid: 6, label: "SN6 DKG" },
+  { netuid: 51, label: "SN51 Compute" },
   { netuid: 64, label: "SN64 TEE" },
   { netuid: 117, label: "SN117 Media" },
 ];
@@ -75,6 +76,7 @@ export function CadenceStudio() {
         22: "idle",
         91: "idle",
         6: "idle",
+        51: "idle",
         64: "idle",
         117: "idle",
       });
@@ -171,7 +173,7 @@ export function CadenceStudio() {
 
   const navTabs = [
     { id: "briefing" as const, label: "Briefing", mobileLabel: "Briefing" },
-    { id: "subnets" as const, label: "Subnets (6)", mobileLabel: "Subnets (6)" },
+    { id: "subnets" as const, label: "Subnets (7)", mobileLabel: "Subnets (7)" },
     { id: "receipts" as const, label: "Receipts & API", mobileLabel: "Receipts" },
   ];
 
@@ -386,9 +388,9 @@ export function CadenceStudio() {
           </form>
         </div>
 
-        {/* Single-Row Liquid Glass 6-Subnet Pulse Pill Strip */}
-        <div className="liquid-glass rounded-[22px] flex flex-wrap xl:flex-nowrap items-center justify-between gap-2.5 px-4 py-2.5">
-          <div className="relative z-10 flex flex-wrap xl:flex-nowrap items-center gap-1.5">
+        {/* Liquid Glass 7-Subnet Pulse Pill Strip */}
+        <div className="liquid-glass rounded-[22px] flex flex-wrap items-center justify-between gap-2.5 px-4 py-2.5">
+          <div className="relative z-10 flex flex-wrap items-center gap-1.5">
             <span className="text-[11.5px] font-semibold text-[#4F566B] mr-1 whitespace-nowrap">
               Subnets:
             </span>
@@ -459,10 +461,10 @@ export function CadenceStudio() {
               <Sparkles className="w-5 h-5 animate-pulse" />
             </div>
             <h2 className="text-[18px] font-semibold text-[#121521]">
-              Synthesizing Live 6-Subnet Dispatch…
+              Synthesizing Live 7-Subnet Dispatch…
             </h2>
             <p className="text-[13.5px] text-[#4F566B] max-w-md mx-auto">
-              Querying Finney RPC (SN19), web catalysts (SN22), quantile models (SN91), and Numinous DKG forecasters (SN6) in parallel.
+              Querying Finney RPC (SN19), web catalysts (SN22), quantile models (SN91), Numinous DKG (SN6), and Lium GPU compute (SN51) in parallel.
             </p>
           </motion.div>
         )}
@@ -494,7 +496,7 @@ export function CadenceStudio() {
                   </span>
                   <span className="text-[12px] text-[#7C849B]">
                     Updated {new Date(dispatch.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} ·{" "}
-                    {(dispatch.totalLatencyMs / 1000).toFixed(1)}s across 6 subnets
+                    {(dispatch.totalLatencyMs / 1000).toFixed(1)}s across {dispatch.economics.distinctSubnetsCount} subnets
                   </span>
                   {dispatch.cache?.hit && (
                     <button
@@ -630,14 +632,15 @@ export function CadenceStudio() {
 
               {/* Right: Tabbed Liquid Glass Live Signals Card */}
               <motion.div {...jellyCardHoverProps} className="lg:col-span-5 liquid-glass p-6">
-                <div className="relative z-10 flex items-center justify-between gap-2 mb-5">
+                <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-5">
                   <h3 className="text-[16px] font-semibold text-[#121521]">Live Signals</h3>
-                  <div className="liquid-well flex items-center gap-1 p-1 rounded-full">
+                  <div className="liquid-well flex items-center gap-0.5 p-1 rounded-full">
                     {(
                       [
                         { id: "catalysts", label: "Catalysts" },
-                        { id: "forecasters", label: "SN6 DKG" },
-                        { id: "onchain", label: "On-Chain" },
+                        { id: "forecasters", label: "SN6" },
+                        { id: "compute", label: "SN51 GPU" },
+                        { id: "onchain", label: "RPC" },
                       ] as const
                     ).map((t) => {
                       const active = signalTab === t.id;
@@ -648,7 +651,7 @@ export function CadenceStudio() {
                           onClick={() => setSignalTab(t.id)}
                           whileTap={{ scaleX: 1.08, scaleY: 0.88 }}
                           transition={JELLY_SPRING}
-                          className={`relative px-3 py-1 rounded-full text-[12px] font-medium cursor-pointer transition-colors ${
+                          className={`relative px-2.5 py-1 rounded-full text-[11.5px] font-medium cursor-pointer transition-colors whitespace-nowrap ${
                             active ? "text-[#121521]" : "text-[#4F566B] hover:text-[#121521]"
                           }`}
                         >
@@ -744,7 +747,82 @@ export function CadenceStudio() {
                   </motion.div>
                 )}
 
-                {/* Sub-tab 3: SN19 blockmachine Multi-Chain RPC */}
+                {/* Sub-tab 3: SN51 Lium Decentralized GPU Compute Index (Keyless Live!) */}
+                {signalTab === "compute" && (
+                  <motion.div
+                    key="sub-compute"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={JELLY_GENTLE}
+                    className="relative z-10 space-y-3.5"
+                  >
+                    {dispatch.computeMarket?.live ? (
+                      <>
+                        <div className="grid grid-cols-3 gap-2.5">
+                          <motion.div {...jellyTileProps} className="liquid-subcard p-3">
+                            <div className="text-[11px] text-[#7C849B]">Listed GPUs</div>
+                            <div className="font-mono-num text-[17px] font-semibold text-[#121521] mt-0.5">
+                              {dispatch.computeMarket.listedGpus.toLocaleString()}
+                            </div>
+                            <div className="text-[11px] text-[#4F566B]">SN51 Lium</div>
+                          </motion.div>
+                          <motion.div {...jellyTileProps} className="liquid-subcard p-3">
+                            <div className="text-[11px] text-[#7C849B]">Utilization</div>
+                            <div className="font-mono-num text-[17px] font-semibold text-[#0D9488] mt-0.5">
+                              {dispatch.computeMarket.utilizationPct}%
+                            </div>
+                            <div className="text-[11px] text-[#4F566B]">
+                              {dispatch.computeMarket.rentedGpus.toLocaleString()} rented
+                            </div>
+                          </motion.div>
+                          <motion.div {...jellyTileProps} className="liquid-subcard p-3">
+                            <div className="text-[11px] text-[#7C849B]">Live Nodes</div>
+                            <div className="font-mono-num text-[17px] font-semibold text-[#635BFF] mt-0.5">
+                              {dispatch.computeMarket.availableNodes}
+                            </div>
+                            <div className="text-[11px] text-[#4F566B]">Keyless live</div>
+                          </motion.div>
+                        </div>
+
+                        <div className="space-y-2">
+                          {dispatch.computeMarket.topGpus.slice(0, 4).map((gpu) => (
+                            <motion.a
+                              key={gpu.model}
+                              href={gpu.browseUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              {...jellyTileProps}
+                              className="liquid-subcard p-3.5 flex items-center justify-between gap-3 group"
+                            >
+                              <div className="min-w-0">
+                                <div className="text-[13px] font-semibold text-[#121521] group-hover:text-[#635BFF] truncate transition-colors">
+                                  {gpu.model}
+                                </div>
+                                <div className="text-[11.5px] text-[#4F566B] mt-0.5">
+                                  {gpu.vramGb}GB VRAM · {gpu.availableGpus} avail ({gpu.availableNodes} nodes)
+                                </div>
+                              </div>
+                              <div className="text-right shrink-0">
+                                <div className="font-mono-num text-[14px] font-semibold text-[#0D9488]">
+                                  ${gpu.minPriceHr.toFixed(2)}/hr
+                                </div>
+                                <div className="font-mono-num text-[11px] text-[#7C849B]">
+                                  ref ${gpu.referencePriceHr.toFixed(2)}
+                                </div>
+                              </div>
+                            </motion.a>
+                          ))}
+                        </div>
+                      </>
+                    ) : (
+                      <p className="text-[13px] text-[#4F566B]">
+                        SN51 Lium GPU fleet telemetry temporarily unavailable.
+                      </p>
+                    )}
+                  </motion.div>
+                )}
+
+                {/* Sub-tab 4: SN19 blockmachine Multi-Chain RPC */}
                 {signalTab === "onchain" && (
                   <motion.div
                     key="sub-onchain"
@@ -784,7 +862,7 @@ export function CadenceStudio() {
           </motion.div>
         )}
 
-        {/* TAB 2: SUBNETS (6) */}
+        {/* TAB 2: SUBNETS (7) */}
         {activeTab === "subnets" && (
           <motion.div
             key="tab-subnets"
@@ -820,7 +898,7 @@ export function CadenceStudio() {
       <footer className="border-t border-white/75 bg-white/45 backdrop-blur-xl mt-10">
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-4 text-[12.5px] text-[#7C849B]">
           <span>cadence · 2026 Bittensor Global Hackathon (Track 3)</span>
-          <span>Powered by SN19 · SN22 · SN91 · SN6 · SN64 · SN117</span>
+          <span>Powered by SN19 · SN22 · SN91 · SN6 · SN51 · SN64 · SN117</span>
         </div>
       </footer>
 

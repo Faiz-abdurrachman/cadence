@@ -10,6 +10,7 @@ import {
   ExternalLink,
   Globe,
   Radio,
+  Server,
   TrendingUp,
 } from "lucide-react";
 import type { StepStatus, SubnetId, SubnetTelemetry } from "@/lib/types";
@@ -34,16 +35,17 @@ interface NodeDef {
 }
 
 const NODES: NodeDef[] = [
-  { netuid: 19, name: "blockmachine", role: "Multi-Chain RPC", stage: 1, x: 16, y: 18 },
-  { netuid: 22, name: "Desearch", role: "Web & X Search", stage: 1, x: 16, y: 98 },
-  { netuid: 91, name: "Ephemeris", role: "Price Forecast", stage: 1, x: 16, y: 178 },
-  { netuid: 6, name: "Numinous", role: "DKG Forecast", stage: 1, x: 16, y: 258 },
-  { netuid: 64, name: "Chutes TEE", role: "TEE Synthesis", stage: 2, x: 344, y: 138 },
-  { netuid: 117, name: "EveryFrame", role: "Voice & Visuals", stage: 3, x: 672, y: 138 },
+  { netuid: 19, name: "blockmachine", role: "Multi-Chain RPC", stage: 1, x: 16, y: 16 },
+  { netuid: 22, name: "Desearch", role: "Web & X Search", stage: 1, x: 16, y: 94 },
+  { netuid: 91, name: "Ephemeris", role: "Price Forecast", stage: 1, x: 16, y: 172 },
+  { netuid: 6, name: "Numinous", role: "DKG Forecast", stage: 1, x: 16, y: 250 },
+  { netuid: 51, name: "Lium", role: "GPU Compute", stage: 1, x: 16, y: 328 },
+  { netuid: 64, name: "Chutes TEE", role: "TEE Synthesis", stage: 2, x: 344, y: 172 },
+  { netuid: 117, name: "EveryFrame", role: "Voice & Visuals", stage: 3, x: 672, y: 172 },
 ];
 
 const NODE_W = 268;
-const NODE_H = 66;
+const NODE_H = 64;
 
 function statusPill(t?: SubnetTelemetry): { label: string; cls: string } {
   if (!t) return { label: "Standby", cls: "jelly-btn-glass text-[#4F566B]" };
@@ -72,6 +74,7 @@ function NodeIcon({ netuid }: { netuid: SubnetId }) {
   if (netuid === 22) return <Globe className={cls} strokeWidth={1.8} />;
   if (netuid === 91) return <TrendingUp className={cls} strokeWidth={1.8} />;
   if (netuid === 6) return <Activity className={cls} strokeWidth={1.8} />;
+  if (netuid === 51) return <Server className={cls} strokeWidth={1.8} />;
   if (netuid === 64) return <Cpu className={cls} strokeWidth={1.8} />;
   return <Radio className={cls} strokeWidth={1.8} />;
 }
@@ -99,11 +102,11 @@ export function SubnetPipelineGraph({
                 Multi-Subnet Orchestration Flow
               </h2>
               <span className="jelly-badge-mint text-[11.5px] font-semibold px-3 py-0.5 rounded-full">
-                6 Distinct Subnets · +10 Bonus
+                7 Distinct Subnets · +10 Bonus
               </span>
             </div>
             <p className="text-[13.5px] text-[#4F566B] mt-1">
-              Four parallel intelligence streams feed hardware-TEE synthesis and studio media generation.
+              Five parallel intelligence streams (incl. keyless SN19, SN6 & SN51) feed hardware-TEE synthesis and studio media generation.
             </p>
           </div>
           <div className="liquid-subcard flex items-center gap-4 text-[13px] text-[#4F566B] px-4 py-2 rounded-full">
@@ -116,14 +119,14 @@ export function SubnetPipelineGraph({
             <span className="text-[#BCC6DE]">·</span>
             <span>
               Hops{" "}
-              <strong className="font-mono-num text-[#121521]">{list.length}/6</strong>
+              <strong className="font-mono-num text-[#121521]">{list.length}/7</strong>
             </span>
           </div>
         </div>
 
         {/* Stage Columns Header */}
         <div className="relative z-10 grid grid-cols-3 gap-4 pt-5 pb-2 text-[11.5px] font-medium text-[#7C849B]">
-          <div>Stage 1 · Parallel Intelligence</div>
+          <div>Stage 1 · Parallel Intelligence (5 Subnets)</div>
           <div>Stage 2 · TEE Synthesis & Failover</div>
           <div>Stage 3 · Studio Media</div>
         </div>
@@ -131,10 +134,10 @@ export function SubnetPipelineGraph({
         {/* Clean Liquid Glass SVG Flow */}
         <div className="relative z-10 w-full overflow-x-auto">
           <svg
-            viewBox="0 0 956 348"
+            viewBox="0 0 956 410"
             className="w-full min-w-[760px] h-auto block select-none overflow-visible"
             role="img"
-            aria-label="Six Bittensor mainnet subnets pipeline flow"
+            aria-label="Seven Bittensor mainnet subnets pipeline flow"
           >
             {/* Stage 1 -> Stage 2 smooth curves */}
             {NODES.filter((n) => n.stage === 1).map((n) => {
@@ -142,7 +145,7 @@ export function SubnetPipelineGraph({
               const sx = n.x + NODE_W;
               const sy = n.y + NODE_H / 2;
               const tx = 344;
-              const ty = 138 + NODE_H / 2;
+              const ty = 172 + NODE_H / 2;
               const midX = (sx + tx) / 2;
               const d = `M ${sx} ${sy} C ${midX} ${sy}, ${midX} ${ty}, ${tx} ${ty}`;
               const active = st === "running" || s2Status === "running";
@@ -163,9 +166,9 @@ export function SubnetPipelineGraph({
             {/* Stage 2 -> Stage 3 smooth connector */}
             <line
               x1={344 + NODE_W}
-              y1={138 + NODE_H / 2}
+              y1={172 + NODE_H / 2}
               x2={672}
-              y2={138 + NODE_H / 2}
+              y2={172 + NODE_H / 2}
               stroke={edgeColor(s3Status !== "idle" ? s3Status : s2Status)}
               strokeWidth={s2Status === "running" || s3Status === "running" ? 2.4 : 1.75}
               strokeLinecap="round"
@@ -173,7 +176,7 @@ export function SubnetPipelineGraph({
             />
 
             {/* Soft Frosted Failover Cushion below Stage 2 */}
-            <g transform="translate(344, 226)">
+            <g transform="translate(344, 260)">
               <rect
                 width={NODE_W}
                 height="48"
@@ -206,7 +209,7 @@ export function SubnetPipelineGraph({
                 x1={NODE_W / 2}
                 y1="0"
                 x2={NODE_W / 2}
-                y2="-22"
+                y2="-24"
                 stroke="#B5C0DA"
                 strokeDasharray="3 3"
               />
